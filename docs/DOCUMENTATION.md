@@ -170,6 +170,8 @@ Choisissez un niveau. Avec « (toutes – moyenne générale) », vous obtenez l
 - **JetBrains Mono** pour les matricules. Un tableau Tkinter n'accepte qu'une police : la colonne « Matricule » est un second tableau collé au premier et synchronisé avec lui (lignes, sélection, défilement, tri) ;
 - tailles exprimées en pixels et adaptées aux écrans haute résolution, **jamais en dessous de 12 px**.
 
+**Coins arrondis** : Tkinter dessine des angles droits. Les cartes, champs, listes déroulantes, boutons et encarts utilisent donc des images ttk découpées en 9 morceaux (coins intacts, bords et centre étirés), dans `interface/ressources/ui/` en taille normale et @2x ; voir `interface/arrondis.py`.
+
 `interface/polices.py` rend ces polices visibles avant la création de la fenêtre (police privée au programme sous Windows, configuration fontconfig temporaire sous Linux, CoreText sous macOS), sans rien installer ; en cas d'échec, l'application garde les polices du système.
 
 L'interface s'adapte à l'écran : hauteur des lignes et largeur des colonnes ajustées aux écrans haute résolution, fenêtre dimensionnée selon l'écran. Les moyennes inférieures à 10 sont en rouge, celles d'au moins 14 en vert. La barre d'état, en bas, confirme chaque action (✔) ou explique l'erreur (✖).

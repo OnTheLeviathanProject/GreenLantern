@@ -11,6 +11,7 @@ import tkinter.font as tkfont
 from datetime import date, datetime
 from tkinter import filedialog, messagebox, ttk
 
+from interface import arrondis
 from interface.polices import POLICE_MONO, POLICE_TEXTE, POLICE_TITRE, enregistrerPolices
 from interface.ecran_demarrage import (BORDURE, CREME, LOGO_BLEU, LOGO_NUIT, SAUGE, SAUGE_CLAIR, TEXTE_DOUX,
                                       EcranDemarrage, chargerImage, dessinerEmbleme)
@@ -345,8 +346,7 @@ class FenetreConnexion(tk.Toplevel):
             pady=(int(2 * e), int(18 * e)))
         largeur = int(340 * e)
         # carte du formulaire
-        carte = tk.Frame(bloc, bg=BLANC, highlightthickness=1, highlightbackground=BORD, highlightcolor=BORD,
-                         padx=int(18 * e), pady=int(18 * e), width=largeur)
+        carte = ttk.Frame(bloc, style="CarteLogin.TFrame", padding=(int(20 * e), int(18 * e)), width=largeur)
         carte.pack(fill="x")
         self.varId, self.varMdp = tk.StringVar(), tk.StringVar()
         eId = self._champ(carte, "IDENTIFIANT", self.varId)
@@ -357,12 +357,10 @@ class FenetreConnexion(tk.Toplevel):
                        font=police(12), anchor="w").pack(fill="x")
         self.msg = tk.Label(carte, text="", bg=BLANC, fg=ROUGE, font=police(12), anchor="w")
         self.msg.pack(fill="x", pady=(int(4 * e), 0))
-        tk.Button(carte, text="Se connecter  →", command=self._valider, bg=BLEU_FONCE, fg=BLANC,
-                  activebackground=BLEU, activeforeground=BLANC, relief="flat", bd=0, font=police(13, True),
-                  cursor="hand2", pady=int(8 * e)).pack(fill="x", pady=(int(4 * e), 0))
+        ttk.Button(carte, text="Se connecter  →", style="Accent.TButton", command=self._valider,
+                   cursor="hand2").pack(fill="x", pady=(int(4 * e), 0))
         # encart « compte de démonstration »
-        info = tk.Frame(bloc, bg=self.BLEU_INFO, highlightthickness=1, highlightbackground=self.BORD_INFO,
-                        highlightcolor=self.BORD_INFO, padx=int(12 * e), pady=int(9 * e))
+        info = ttk.Frame(bloc, style="Info.TFrame", padding=(int(14 * e), int(10 * e)))
         info.pack(fill="x", pady=(int(18 * e), 0))
         tk.Label(info, text="Compte de démonstration", bg=self.BLEU_INFO, fg=BLEU_FONCE,
                  font=police(12, True)).pack(anchor="w")
@@ -387,13 +385,12 @@ class FenetreConnexion(tk.Toplevel):
         eId.focus_force()
         self.grab_set()
 
-    def _champ(self, parent, libelle: str, var: tk.StringVar, secret: bool = False) -> tk.Entry:
+    def _champ(self, parent, libelle: str, var: tk.StringVar, secret: bool = False) -> ttk.Entry:
         e = ECHELLE
         tk.Label(parent, text=libelle, bg=BLANC, fg=ENCRE, font=police(12, True), anchor="w").pack(fill="x")
-        champ = tk.Entry(parent, textvariable=var, show="•" if secret else "", width=34, font=police(13),
-                         bg=self.CHAMP, fg=ENCRE, insertbackground=ENCRE, relief="flat", highlightthickness=1,
-                         highlightbackground=BORD, highlightcolor=BLEU)
-        champ.pack(fill="x", ipady=int(6 * e), pady=(int(5 * e), int(12 * e)))
+        champ = ttk.Entry(parent, textvariable=var, show="•" if secret else "", width=34, font=police(13),
+                          style="Doux.TEntry")
+        champ.pack(fill="x", pady=(int(5 * e), int(12 * e)))
         return champ
 
     def _basculer(self):
@@ -452,14 +449,12 @@ class DialogueErreur(tk.Toplevel):
         tk.Label(corps, text=message, bg=BLANC, fg=ENCRE, font=police(13), wraplength=largeur,
                  justify="left").pack(anchor="w", pady=(int(12 * e), 0))
         if conseil:
-            aide = tk.Frame(corps, bg=FOND, padx=int(12 * e), pady=int(9 * e))
+            aide = ttk.Frame(corps, style="Doux.TFrame", padding=(int(12 * e), int(9 * e)))
             aide.pack(fill="x", pady=(int(14 * e), 0))
             tk.Label(aide, text="Que faire ?", bg=FOND, fg=BLEU_FONCE, font=police(12, True)).pack(anchor="w")
             tk.Label(aide, text=conseil, bg=FOND, fg=ENCRE, font=police(12), wraplength=largeur - int(24 * e),
                      justify="left").pack(anchor="w", pady=(int(2 * e), 0))
-        bouton = tk.Button(corps, text="Compris", command=self.destroy, bg=BLEU_FONCE, fg=BLANC,
-                           activebackground=BLEU, activeforeground=BLANC, relief="flat", bd=0,
-                           font=police(13, True), cursor="hand2", padx=int(18 * e), pady=int(6 * e))
+        bouton = ttk.Button(corps, text="Compris", style="Accent.TButton", command=self.destroy, cursor="hand2")
         bouton.pack(anchor="e", pady=(int(18 * e), 0))
         self.bind("<Return>", lambda _e: self.destroy())
         self.bind("<Escape>", lambda _e: self.destroy())
@@ -571,6 +566,11 @@ class InterfaceGraphique:
         st.layout("Minimal.TNotebook.Tab", [])
         st.configure("Minimal.TNotebook", background=FOND, borderwidth=0, bordercolor=FOND, lightcolor=FOND,
                      darkcolor=FOND, tabmargins=0)
+        # coins arrondis (cartes, champs, listes, boutons), comme sur les maquettes
+        self._arrondi = arrondis.installer(st, PIXEL, {"blanc": BLANC, "page": FOND, "bandeau": BLEU_FONCE})
+        st.configure("Accent.TButton", foreground=BLANC, font=police(13, True), padding=(16, int(ligne * 0.28)))
+        st.configure("Bandeau.TButton", foreground=BLANC, font=police(12, True), padding=(14, int(ligne * 0.18)))
+        st.configure("TButton", padding=(12, int(ligne * 0.22)))
 
     # ------------------------------------------------------------------ méthodes du diagramme
     def lancer(self) -> None:
@@ -622,9 +622,8 @@ class InterfaceGraphique:
         lieu = f"{self._etablissement.nom} · {self._etablissement.ville}" if self._etablissement.ville \
             else self._etablissement.nom
         tk.Label(textes, text=lieu, bg=BLEU_FONCE, fg="#BFD7EA", font=police(12)).pack(anchor="w")
-        tk.Button(bandeau, text="Déconnexion", command=self._deconnexion, bg=BLEU, fg=BLANC, relief="flat", bd=0,
-                  activebackground="#0C86D6", activeforeground=BLANC, font=police(12, True), cursor="hand2",
-                  padx=int(14 * e), pady=int(5 * e)).pack(side="right", padx=(int(16 * e), 0))
+        ttk.Button(bandeau, text="Déconnexion", style="Bandeau.TButton", command=self._deconnexion,
+                   cursor="hand2").pack(side="right", padx=(int(16 * e), 0))
         self.lblUtilisateur = tk.Label(bandeau, bg=BLEU_FONCE, fg=BLANC, font=police(12), justify="right")
         self.lblUtilisateur.pack(side="right")
         self._majUtilisateur()
@@ -680,9 +679,10 @@ class InterfaceGraphique:
     def _cadre(self, parent, titre: str | None = None, interieur: bool = True, **placement) -> ttk.Frame:
         """Carte blanche bordée d'un trait fin ; renvoie le cadre intérieur où poser les widgets."""
         e = ECHELLE
-        carte = tk.Frame(parent, bg=BLANC, highlightthickness=1, highlightbackground=BORD, highlightcolor=BORD)
+        marge = int(5 * PIXEL)                    # laisse voir les coins arrondis de la carte
+        carte = ttk.Frame(parent, style="Carte.TFrame", padding=marge)
         carte.pack(**placement)
-        dedans = ttk.Frame(carte, padding=(int(14 * e), int(12 * e)) if interieur else 0)
+        dedans = ttk.Frame(carte, padding=(int(10 * e), int(8 * e)) if interieur else 0)
         dedans.pack(fill="both", expand=True)
         if titre:
             ttk.Label(dedans, text=titre, style="Section.TLabel").pack(anchor="w", pady=(0, int(10 * e)))
@@ -732,8 +732,7 @@ class InterfaceGraphique:
 
     def _carte(self, titre: str, valeur: str, detail: str, couleur: str = BLEU_FONCE):
         e = ECHELLE
-        c = tk.Frame(self.cartes, bg=BLANC, padx=int(18 * e), pady=int(14 * e), highlightthickness=1,
-                     highlightbackground=BORD, highlightcolor=BORD)
+        c = ttk.Frame(self.cartes, style="Carte.TFrame", padding=(int(20 * e), int(16 * e)))
         c.pack(side="left", fill="both", expand=True, padx=(0, int(16 * e)))
         tk.Label(c, text=titre.upper(), bg=BLANC, fg=GRIS, font=police(12, True)).pack(anchor="w")
         tk.Label(c, text=valeur, bg=BLANC, fg=couleur, font=police(28, True, titre=True)).pack(
@@ -1229,8 +1228,7 @@ class InterfaceGraphique:
         # 2. champ de recherche bien visible : loupe, texte d'exemple, bouton d'effacement
         ligneChamp = ttk.Frame(haut)
         ligneChamp.pack(fill="x", pady=(int(10 * e), 0))
-        self.zoneChamp = tk.Frame(ligneChamp, bg=BLANC, highlightthickness=2, highlightbackground="#B8C4D1",
-                                  highlightcolor=BLEU)
+        self.zoneChamp = ttk.Frame(ligneChamp, style="Recherche.TFrame", padding=(int(6 * PIXEL), int(4 * PIXEL)))
         self.zoneChamp.pack(side="left", fill="x", expand=True)
         d = int(20 * e)
         loupe = tk.Canvas(self.zoneChamp, width=d, height=d, bg=BLANC, highlightthickness=0)
@@ -1249,6 +1247,8 @@ class InterfaceGraphique:
         self.btnEffacer.bind("<Button-1>", lambda _e: (self.varTexte.set(""), self.eRech.focus_set()))
         self.eRech.bind("<Return>", lambda _e: self._rechercherEtudiants(manuel=True))
         self.eRech.bind("<Escape>", lambda _e: self.varTexte.set(""))
+        self.eRech.bind("<FocusIn>", lambda _e: self.zoneChamp.configure(style="RechercheFocus.TFrame"))
+        self.eRech.bind("<FocusOut>", lambda _e: self.zoneChamp.configure(style="Recherche.TFrame"))
         self.varTexte.trace_add("write", lambda *_a: self._texteChange())
         self.selRech = SelecteurCursus(ligneChamp, self._etablissement, avecMatiere=False,
                                        quandChange=lambda: self._rechercherEtudiants(manuel=True))
