@@ -133,7 +133,11 @@ Les autres erreurs (matricule déjà inscrit, donnée incorrecte, étudiant intr
 
 ![Étudiants](captures/02_etudiants.png)
 
-Inscription d'un étudiant (matricule, nom, prénom, date de naissance, département, niveau, groupe), changement de groupe et suppression (avec ses notes).
+Le formulaire d'inscription est organisé en deux étapes numérotées :
+1. **Identité** : matricule, nom, prénom, date de naissance, sur quatre colonnes de même largeur, chaque libellé au-dessus de son champ et une aide en dessous (format attendu, exemple). Le lien **Proposer** remplit le prochain matricule libre du niveau choisi (par exemple INL1009).
+2. **Affectation** : département, niveau et groupe ; une phrase résume l'inscription (« Sera inscrit en Licence 1 · Informatique · groupe G1 »).
+
+Boutons **Effacer** et **Inscrire l'étudiant** (ou Entrée). Avant l'inscription, chaque champ est vérifié : un champ incorrect passe en rouge et son aide est remplacée par la correction attendue (matricule déjà utilisé et par qui, date impossible comme le 31/02, champ vide…). Une fois l'étudiant inscrit, le formulaire se vide et sa ligne est sélectionnée dans la liste. La liste permet aussi de changer un étudiant de groupe ou de le supprimer (avec ses notes).
 
 ### 4.5 Onglet « Coefficients »
 
@@ -169,6 +173,8 @@ Choisissez un niveau. Avec « (toutes – moyenne générale) », vous obtenez l
 - **Inter à chiffres tabulaires** pour les tableaux et les formulaires : tous les chiffres ont la même largeur, les colonnes de notes restent alignées. Tkinter ne sait pas activer la fonction OpenType « tnum » : les chiffres tabulaires ont donc été figés dans le fichier de police (famille « Inter Tabulaire ») ;
 - **JetBrains Mono** pour les matricules. Un tableau Tkinter n'accepte qu'une police : la colonne « Matricule » est un second tableau collé au premier et synchronisé avec lui (lignes, sélection, défilement, tri) ;
 - tailles exprimées en pixels et adaptées aux écrans haute résolution, **jamais en dessous de 12 px**.
+
+**Coins arrondis** : Tkinter dessine des angles droits. Les cartes, champs, listes déroulantes, boutons et encarts utilisent donc des images ttk découpées en 9 morceaux (coins intacts, bords et centre étirés), dans `interface/ressources/ui/` en taille normale et @2x ; voir `interface/arrondis.py`.
 
 `interface/polices.py` rend ces polices visibles avant la création de la fenêtre (police privée au programme sous Windows, configuration fontconfig temporaire sous Linux, CoreText sous macOS), sans rien installer ; en cas d'échec, l'application garde les polices du système.
 

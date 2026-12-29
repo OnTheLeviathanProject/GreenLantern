@@ -11,6 +11,7 @@ import tkinter.font as tkfont
 from datetime import date, datetime
 from tkinter import filedialog, messagebox, ttk
 
+from interface import arrondis
 from interface.polices import POLICE_MONO, POLICE_TEXTE, POLICE_TITRE, enregistrerPolices
 from interface.ecran_demarrage import (BORDURE, CREME, LOGO_BLEU, LOGO_NUIT, SAUGE, SAUGE_CLAIR, TEXTE_DOUX,
                                       EcranDemarrage, chargerImage, dessinerEmbleme)
@@ -345,8 +346,7 @@ class FenetreConnexion(tk.Toplevel):
             pady=(int(2 * e), int(18 * e)))
         largeur = int(340 * e)
         # carte du formulaire
-        carte = tk.Frame(bloc, bg=BLANC, highlightthickness=1, highlightbackground=BORD, highlightcolor=BORD,
-                         padx=int(18 * e), pady=int(18 * e), width=largeur)
+        carte = ttk.Frame(bloc, style="CarteLogin.TFrame", padding=(int(20 * e), int(18 * e)), width=largeur)
         carte.pack(fill="x")
         self.varId, self.varMdp = tk.StringVar(), tk.StringVar()
         eId = self._champ(carte, "IDENTIFIANT", self.varId)
@@ -357,12 +357,10 @@ class FenetreConnexion(tk.Toplevel):
                        font=police(12), anchor="w").pack(fill="x")
         self.msg = tk.Label(carte, text="", bg=BLANC, fg=ROUGE, font=police(12), anchor="w")
         self.msg.pack(fill="x", pady=(int(4 * e), 0))
-        tk.Button(carte, text="Se connecter  →", command=self._valider, bg=BLEU_FONCE, fg=BLANC,
-                  activebackground=BLEU, activeforeground=BLANC, relief="flat", bd=0, font=police(13, True),
-                  cursor="hand2", pady=int(8 * e)).pack(fill="x", pady=(int(4 * e), 0))
+        ttk.Button(carte, text="Se connecter  →", style="Accent.TButton", command=self._valider,
+                   cursor="hand2").pack(fill="x", pady=(int(4 * e), 0))
         # encart « compte de démonstration »
-        info = tk.Frame(bloc, bg=self.BLEU_INFO, highlightthickness=1, highlightbackground=self.BORD_INFO,
-                        highlightcolor=self.BORD_INFO, padx=int(12 * e), pady=int(9 * e))
+        info = ttk.Frame(bloc, style="Info.TFrame", padding=(int(14 * e), int(10 * e)))
         info.pack(fill="x", pady=(int(18 * e), 0))
         tk.Label(info, text="Compte de démonstration", bg=self.BLEU_INFO, fg=BLEU_FONCE,
                  font=police(12, True)).pack(anchor="w")
@@ -387,13 +385,12 @@ class FenetreConnexion(tk.Toplevel):
         eId.focus_force()
         self.grab_set()
 
-    def _champ(self, parent, libelle: str, var: tk.StringVar, secret: bool = False) -> tk.Entry:
+    def _champ(self, parent, libelle: str, var: tk.StringVar, secret: bool = False) -> ttk.Entry:
         e = ECHELLE
         tk.Label(parent, text=libelle, bg=BLANC, fg=ENCRE, font=police(12, True), anchor="w").pack(fill="x")
-        champ = tk.Entry(parent, textvariable=var, show="•" if secret else "", width=34, font=police(13),
-                         bg=self.CHAMP, fg=ENCRE, insertbackground=ENCRE, relief="flat", highlightthickness=1,
-                         highlightbackground=BORD, highlightcolor=BLEU)
-        champ.pack(fill="x", ipady=int(6 * e), pady=(int(5 * e), int(12 * e)))
+        champ = ttk.Entry(parent, textvariable=var, show="•" if secret else "", width=34, font=police(13),
+                          style="Doux.TEntry")
+        champ.pack(fill="x", pady=(int(5 * e), int(12 * e)))
         return champ
 
     def _basculer(self):
@@ -452,14 +449,12 @@ class DialogueErreur(tk.Toplevel):
         tk.Label(corps, text=message, bg=BLANC, fg=ENCRE, font=police(13), wraplength=largeur,
                  justify="left").pack(anchor="w", pady=(int(12 * e), 0))
         if conseil:
-            aide = tk.Frame(corps, bg=FOND, padx=int(12 * e), pady=int(9 * e))
+            aide = ttk.Frame(corps, style="Doux.TFrame", padding=(int(12 * e), int(9 * e)))
             aide.pack(fill="x", pady=(int(14 * e), 0))
             tk.Label(aide, text="Que faire ?", bg=FOND, fg=BLEU_FONCE, font=police(12, True)).pack(anchor="w")
             tk.Label(aide, text=conseil, bg=FOND, fg=ENCRE, font=police(12), wraplength=largeur - int(24 * e),
                      justify="left").pack(anchor="w", pady=(int(2 * e), 0))
-        bouton = tk.Button(corps, text="Compris", command=self.destroy, bg=BLEU_FONCE, fg=BLANC,
-                           activebackground=BLEU, activeforeground=BLANC, relief="flat", bd=0,
-                           font=police(13, True), cursor="hand2", padx=int(18 * e), pady=int(6 * e))
+        bouton = ttk.Button(corps, text="Compris", style="Accent.TButton", command=self.destroy, cursor="hand2")
         bouton.pack(anchor="e", pady=(int(18 * e), 0))
         self.bind("<Return>", lambda _e: self.destroy())
         self.bind("<Escape>", lambda _e: self.destroy())
@@ -571,6 +566,11 @@ class InterfaceGraphique:
         st.layout("Minimal.TNotebook.Tab", [])
         st.configure("Minimal.TNotebook", background=FOND, borderwidth=0, bordercolor=FOND, lightcolor=FOND,
                      darkcolor=FOND, tabmargins=0)
+        # coins arrondis (cartes, champs, listes, boutons), comme sur les maquettes
+        self._arrondi = arrondis.installer(st, PIXEL, {"blanc": BLANC, "page": FOND, "bandeau": BLEU_FONCE})
+        st.configure("Accent.TButton", foreground=BLANC, font=police(13, True), padding=(16, int(ligne * 0.28)))
+        st.configure("Bandeau.TButton", foreground=BLANC, font=police(12, True), padding=(14, int(ligne * 0.18)))
+        st.configure("TButton", padding=(12, int(ligne * 0.22)))
 
     # ------------------------------------------------------------------ méthodes du diagramme
     def lancer(self) -> None:
@@ -622,9 +622,8 @@ class InterfaceGraphique:
         lieu = f"{self._etablissement.nom} · {self._etablissement.ville}" if self._etablissement.ville \
             else self._etablissement.nom
         tk.Label(textes, text=lieu, bg=BLEU_FONCE, fg="#BFD7EA", font=police(12)).pack(anchor="w")
-        tk.Button(bandeau, text="Déconnexion", command=self._deconnexion, bg=BLEU, fg=BLANC, relief="flat", bd=0,
-                  activebackground="#0C86D6", activeforeground=BLANC, font=police(12, True), cursor="hand2",
-                  padx=int(14 * e), pady=int(5 * e)).pack(side="right", padx=(int(16 * e), 0))
+        ttk.Button(bandeau, text="Déconnexion", style="Bandeau.TButton", command=self._deconnexion,
+                   cursor="hand2").pack(side="right", padx=(int(16 * e), 0))
         self.lblUtilisateur = tk.Label(bandeau, bg=BLEU_FONCE, fg=BLANC, font=police(12), justify="right")
         self.lblUtilisateur.pack(side="right")
         self._majUtilisateur()
@@ -680,9 +679,10 @@ class InterfaceGraphique:
     def _cadre(self, parent, titre: str | None = None, interieur: bool = True, **placement) -> ttk.Frame:
         """Carte blanche bordée d'un trait fin ; renvoie le cadre intérieur où poser les widgets."""
         e = ECHELLE
-        carte = tk.Frame(parent, bg=BLANC, highlightthickness=1, highlightbackground=BORD, highlightcolor=BORD)
+        marge = int(5 * PIXEL)                    # laisse voir les coins arrondis de la carte
+        carte = ttk.Frame(parent, style="Carte.TFrame", padding=marge)
         carte.pack(**placement)
-        dedans = ttk.Frame(carte, padding=(int(14 * e), int(12 * e)) if interieur else 0)
+        dedans = ttk.Frame(carte, padding=(int(10 * e), int(8 * e)) if interieur else 0)
         dedans.pack(fill="both", expand=True)
         if titre:
             ttk.Label(dedans, text=titre, style="Section.TLabel").pack(anchor="w", pady=(0, int(10 * e)))
@@ -732,8 +732,7 @@ class InterfaceGraphique:
 
     def _carte(self, titre: str, valeur: str, detail: str, couleur: str = BLEU_FONCE):
         e = ECHELLE
-        c = tk.Frame(self.cartes, bg=BLANC, padx=int(18 * e), pady=int(14 * e), highlightthickness=1,
-                     highlightbackground=BORD, highlightcolor=BORD)
+        c = ttk.Frame(self.cartes, style="Carte.TFrame", padding=(int(20 * e), int(16 * e)))
         c.pack(side="left", fill="both", expand=True, padx=(0, int(16 * e)))
         tk.Label(c, text=titre.upper(), bg=BLANC, fg=GRIS, font=police(12, True)).pack(anchor="w")
         tk.Label(c, text=valeur, bg=BLANC, fg=couleur, font=police(28, True, titre=True)).pack(
@@ -1039,21 +1038,59 @@ class InterfaceGraphique:
     def _ongletEtudiants(self):
         f = self.ongEtudiants
         e = ECHELLE
-        form = ttk.Frame(self._cadre(f, "Inscrire un étudiant", fill="x"))
-        form.pack(fill="x")
-        self.varsEtu = {k: tk.StringVar() for k in ("mat", "nom", "prenom", "naiss")}
-        champs = (("Matricule", "mat"), ("Nom", "nom"), ("Prénom", "prenom"), ("Né(e) le (JJ/MM/AAAA)", "naiss"))
-        for i, (lab, k) in enumerate(champs):
-            ttk.Label(form, text=lab, style="Champ.TLabel").grid(row=0, column=2 * i, sticky="w", padx=(0, 6))
-            ttk.Entry(form, textvariable=self.varsEtu[k], width=16,
-                      font=police(13, mono=(k == "mat"))).grid(row=0, column=2 * i + 1, padx=(0, 14))
-        self.selEtu = SelecteurCursus(form, self._etablissement, avecMatiere=False, quandChange=self._majGroupes)
-        self.selEtu.grid(row=1, column=0, columnspan=6, sticky="w", pady=(10, 0))
-        ttk.Label(form, text="Groupe", style="Champ.TLabel").grid(row=1, column=6, sticky="e", pady=(10, 0), padx=(0, 4))
-        self.cbGrpEtu = ttk.Combobox(form, state="readonly", width=14)
-        self.cbGrpEtu.grid(row=1, column=7, sticky="w", pady=(10, 0))
-        ttk.Button(form, text="Inscrire", style="Accent.TButton", command=self._inscrire).grid(
-            row=2, column=0, columnspan=2, sticky="w", pady=(12, 0))
+        carte = self._cadre(f, fill="x")
+        tete = ttk.Frame(carte)
+        tete.pack(fill="x")
+        ttk.Label(tete, text="Inscrire un étudiant", style="Section.TLabel").pack(side="left")
+        ttk.Label(tete, text="Tous les champs sont obligatoires", style="Info.TLabel").pack(side="right")
+        # étape 1 : identité (libellés au-dessus des champs, colonnes de même largeur)
+        self._etape(carte, "1", "Identité")
+        grille = ttk.Frame(carte)
+        grille.pack(fill="x")
+        self.varsEtu, self.champsEtu, self.aidesEtu, self._aidesInitiales = {}, {}, {}, {}
+        specs = (("mat", "Matricule", "3 à 15 lettres ou chiffres, ex. : INL1021"),
+                 ("nom", "Nom", "Écrit en majuscules automatiquement"),
+                 ("prenom", "Prénom", "Un ou plusieurs prénoms"),
+                 ("naiss", "Date de naissance", "JJ/MM/AAAA, ex. : 14/03/2004"))
+        for i, (k, lib, aide) in enumerate(specs):
+            grille.columnconfigure(i, weight=1, uniform="champ")
+            cellule = ttk.Frame(grille)
+            cellule.grid(row=0, column=i, sticky="new", padx=(0 if i == 0 else int(16 * e), 0))
+            ligneLib = ttk.Frame(cellule)
+            ligneLib.pack(fill="x")
+            ttk.Label(ligneLib, text=lib, style="Champ.TLabel").pack(side="left")
+            if k == "mat":
+                lien = tk.Label(ligneLib, text="Proposer", bg=BLANC, fg=BLEU, font=police(12, True), cursor="hand2")
+                lien.pack(side="right")
+                lien.bind("<Button-1>", lambda _e: self._proposerMatricule())
+            var = tk.StringVar()
+            champ = ttk.Entry(cellule, textvariable=var, font=police(13, mono=(k == "mat")))
+            champ.pack(fill="x", pady=(int(5 * e), 0))
+            champ.bind("<Return>", lambda _e: self._inscrire())
+            note = ttk.Label(cellule, text=aide, style="Info.TLabel", wraplength=int(240 * e), justify="left")
+            note.pack(anchor="w", pady=(int(4 * e), 0))
+            var.trace_add("write", lambda *_a, cle=k: self._effacerErreurEtu(cle))
+            self.varsEtu[k], self.champsEtu[k], self.aidesEtu[k], self._aidesInitiales[k] = var, champ, note, aide
+        # étape 2 : affectation
+        self._etape(carte, "2", "Affectation")
+        aff = ttk.Frame(carte)
+        aff.pack(fill="x")
+        self.selEtu = SelecteurCursus(aff, self._etablissement, avecMatiere=False, quandChange=self._majGroupes)
+        self.selEtu.pack(side="left")
+        ttk.Label(aff, text="Groupe", style="Champ.TLabel").pack(side="left", padx=(int(4 * e), int(6 * e)))
+        self.cbGrpEtu = ttk.Combobox(aff, state="readonly", width=10)
+        self.cbGrpEtu.pack(side="left")
+        self.cbGrpEtu.bind("<<ComboboxSelected>>", lambda _e: self._majResumeEtu())
+        # actions
+        tk.Frame(carte, bg=BORD, height=1).pack(fill="x", pady=(int(18 * e), int(14 * e)))
+        actions = ttk.Frame(carte)
+        actions.pack(fill="x")
+        self.lblResumeEtu = ttk.Label(actions, text="", style="Info.TLabel")
+        self.lblResumeEtu.pack(side="left")
+        ttk.Button(actions, text="Inscrire l'étudiant", style="Accent.TButton", command=self._inscrire,
+                   cursor="hand2").pack(side="right")
+        ttk.Button(actions, text="Effacer", command=self._effacerFormEtu, cursor="hand2").pack(
+            side="right", padx=(0, int(10 * e)))
         self._majGroupes()
 
         liste = self._cadre(f, fill="both", expand=True, pady=(int(16 * e), 0))
@@ -1063,10 +1100,23 @@ class InterfaceGraphique:
         ttk.Button(barre, text="Supprimer l'étudiant sélectionné", command=self._supprimerEtudiant).pack(side="right")
         ttk.Button(barre, text="Changer de groupe", command=self._changerGroupe).pack(side="right", padx=6)
         self.tabEtu = Tableau(liste, [("mat", "Matricule", 110), ("nom", "Nom", 150), ("prenom", "Prénom", 150),
-                                  ("naiss", "Naissance", 100), ("dep", "Département", 150), ("niv", "Niveau", 140),
-                                  ("grp", "Groupe", 80)], hauteur=14)
+                                      ("naiss", "Naissance", 100), ("dep", "Département", 150),
+                                      ("niv", "Niveau", 140), ("grp", "Groupe", 80)], hauteur=14)
         self.tabEtu.pack(fill="both", expand=True)
         self._chargerEtudiants()
+
+    def _etape(self, parent, numero: str, titre: str):
+        """Petit intertitre numéroté (pastille bleu nuit + titre)."""
+        e = ECHELLE
+        ligne = ttk.Frame(parent)
+        ligne.pack(fill="x", pady=(int(16 * e), int(8 * e)))
+        d = int(22 * e)
+        pastille = tk.Canvas(ligne, width=d, height=d, bg=BLANC, highlightthickness=0)
+        pastille.create_oval(1, 1, d - 1, d - 1, fill=BLEU_FONCE, outline="")
+        pastille.create_text(d / 2, d / 2, text=numero, fill=BLANC, font=police(12, True, titre=True))
+        pastille.pack(side="left")
+        tk.Label(ligne, text=titre, bg=BLANC, fg=BLEU_FONCE, font=police(14, True, titre=True)).pack(
+            side="left", padx=(int(8 * e), 0))
 
     def _majGroupes(self):
         n = self.selEtu.niveau()
@@ -1074,6 +1124,103 @@ class InterfaceGraphique:
         self.cbGrpEtu["values"] = [g.nom for g in self._grpsEtu]
         if self._grpsEtu:
             self.cbGrpEtu.current(0)
+        self._majResumeEtu()
+
+    def _majResumeEtu(self):
+        if not hasattr(self, "lblResumeEtu"):
+            return
+        n, d, i = self.selEtu.niveau(), self.selEtu.departement(), self.cbGrpEtu.current()
+        if n and d and 0 <= i < len(self._grpsEtu):
+            self.lblResumeEtu.config(text=f"Sera inscrit en {n.libelle} · {d.nom} · groupe {self._grpsEtu[i].nom}",
+                                     style="Info.TLabel")
+
+    def _proposerMatricule(self):
+        """Propose le prochain matricule libre : 2 lettres du département + niveau + numéro (ex. INL1021)."""
+        d, n = self.selEtu.departement(), self.selEtu.niveau()
+        if not (d and n):
+            return
+        prefixe = f"{d.code[:2]}{n.code}"
+        nums = [int(m.matricule[len(prefixe):]) for m in self._etablissement.getEtudiants()
+                if m.matricule.startswith(prefixe) and m.matricule[len(prefixe):].isdigit()]
+        self.varsEtu["mat"].set(f"{prefixe}{(max(nums) + 1) if nums else 1:03d}")
+        self.champsEtu["nom"].focus_set()
+
+    def _erreurEtu(self, cle: str, message: str):
+        self.champsEtu[cle].configure(style="Erreur.TEntry")
+        self.aidesEtu[cle].config(text=message, style="Erreur.TLabel")
+
+    def _effacerErreurEtu(self, cle: str):
+        if str(self.aidesEtu[cle].cget("style")) == "Erreur.TLabel":
+            self.champsEtu[cle].configure(style="TEntry")
+            self.aidesEtu[cle].config(text=self._aidesInitiales[cle], style="Info.TLabel")
+
+    def _effacerFormEtu(self):
+        for k, v in self.varsEtu.items():
+            v.set("")
+            self._effacerErreurEtu(k)
+        self.champsEtu["mat"].focus_set()
+
+    def _inscrire(self):
+        v = {k: x.get().strip() for k, x in self.varsEtu.items()}
+        erreurs = {}
+        mat = v["mat"].upper()
+        if not mat:
+            erreurs["mat"] = "Obligatoire. Cliquez sur « Proposer » pour obtenir un matricule libre."
+        elif not Etudiant.MOTIF_MATRICULE.match(mat):
+            erreurs["mat"] = "3 à 15 caractères : lettres, chiffres ou tiret, sans espace."
+        else:
+            try:
+                deja = self._etablissement.rechercherParMatricule(mat)
+                erreurs["mat"] = f"Déjà utilisé par {deja.getNomComplet()}. Cliquez sur « Proposer »."
+            except IntrouvableErreur:
+                pass
+        for k in ("nom", "prenom"):
+            if not v[k]:
+                erreurs[k] = "Obligatoire."
+        naissance = None
+        if not v["naiss"]:
+            erreurs["naiss"] = "Obligatoire, au format JJ/MM/AAAA."
+        else:
+            try:
+                naissance = lireDate(v["naiss"])
+                if naissance >= date.today():
+                    erreurs["naiss"] = "La date de naissance doit être dans le passé."
+                elif naissance.year < 1930:
+                    erreurs["naiss"] = "Vérifiez l'année de naissance."
+            except GestionNotesErreur:
+                erreurs["naiss"] = "Format attendu JJ/MM/AAAA, par exemple 14/03/2004."
+        i = self.cbGrpEtu.current()
+        if not (0 <= i < len(self._grpsEtu)):
+            self.lblResumeEtu.config(text="Choisissez un département, un niveau et un groupe.", style="Erreur.TLabel")
+            erreurs.setdefault("_groupe", "")
+        if erreurs:
+            for k, msg in erreurs.items():
+                if k in self.champsEtu:
+                    self._erreurEtu(k, msg)
+            premier = next((k for k in ("mat", "nom", "prenom", "naiss") if k in erreurs), None)
+            if premier:
+                self.champsEtu[premier].focus_set()
+            n = len([k for k in erreurs if k in self.champsEtu])
+            self.etat.config(text=f"{n} champ{'s' if n > 1 else ''} à corriger (en rouge)." if n else
+                             "Choisissez le groupe de l'étudiant.", fg=ROUGE)
+            self.fenetre.bell()
+            return
+        groupe = self._grpsEtu[i]
+
+        def action():
+            etu = Etudiant(mat, v["nom"], v["prenom"], naissance)
+            self._etablissement.inscrireEtudiant(etu)
+            groupe.ajouterEtudiant(etu)
+
+        if self._tenter(action):
+            etu = self._etablissement.rechercherParMatricule(mat)
+            self._effacerFormEtu()
+            self._rafraichirTout()
+            if self.tabEtu.arbre.exists(mat):
+                self.tabEtu.arbre.selection_set(mat)
+                self.tabEtu.arbre.see(mat)
+            self.afficherMessage(f"{etu.getNomComplet()} ({mat}) inscrit en {groupe.niveau.libelle}, "
+                                 f"groupe {groupe.nom}.")
 
     def _chargerEtudiants(self):
         self.tabEtu.vider()
@@ -1084,23 +1231,6 @@ class InterfaceGraphique:
             self.tabEtu.ajouter((e.matricule, e.nom, e.prenom, f"{e.dateNaissance:%d/%m/%Y}",
                                  dep.nom if dep else "", niv.libelle if niv else "", g.nom if g else ""),
                                 iid=e.matricule)
-
-    def _inscrire(self):
-        v = {k: x.get() for k, x in self.varsEtu.items()}
-        i = self.cbGrpEtu.current()
-        if not (0 <= i < len(self._grpsEtu)):
-            self.afficherMessage("Choisissez un groupe.", erreur=True)
-            return
-
-        def action():
-            e = Etudiant(v["mat"], v["nom"], v["prenom"], lireDate(v["naiss"]))
-            self._etablissement.inscrireEtudiant(e)
-            self._grpsEtu[i].ajouterEtudiant(e)
-
-        if self._tenter(action, f"Étudiant {v['mat'].upper()} inscrit."):
-            for x in self.varsEtu.values():
-                x.set("")
-            self._rafraichirTout()
 
     def _supprimerEtudiant(self):
         mat = self.tabEtu.selection()
@@ -1229,8 +1359,7 @@ class InterfaceGraphique:
         # 2. champ de recherche bien visible : loupe, texte d'exemple, bouton d'effacement
         ligneChamp = ttk.Frame(haut)
         ligneChamp.pack(fill="x", pady=(int(10 * e), 0))
-        self.zoneChamp = tk.Frame(ligneChamp, bg=BLANC, highlightthickness=2, highlightbackground="#B8C4D1",
-                                  highlightcolor=BLEU)
+        self.zoneChamp = ttk.Frame(ligneChamp, style="Recherche.TFrame", padding=(int(6 * PIXEL), int(4 * PIXEL)))
         self.zoneChamp.pack(side="left", fill="x", expand=True)
         d = int(20 * e)
         loupe = tk.Canvas(self.zoneChamp, width=d, height=d, bg=BLANC, highlightthickness=0)
@@ -1249,6 +1378,8 @@ class InterfaceGraphique:
         self.btnEffacer.bind("<Button-1>", lambda _e: (self.varTexte.set(""), self.eRech.focus_set()))
         self.eRech.bind("<Return>", lambda _e: self._rechercherEtudiants(manuel=True))
         self.eRech.bind("<Escape>", lambda _e: self.varTexte.set(""))
+        self.eRech.bind("<FocusIn>", lambda _e: self.zoneChamp.configure(style="RechercheFocus.TFrame"))
+        self.eRech.bind("<FocusOut>", lambda _e: self.zoneChamp.configure(style="Recherche.TFrame"))
         self.varTexte.trace_add("write", lambda *_a: self._texteChange())
         self.selRech = SelecteurCursus(ligneChamp, self._etablissement, avecMatiere=False,
                                        quandChange=lambda: self._rechercherEtudiants(manuel=True))
