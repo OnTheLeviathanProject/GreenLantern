@@ -13,7 +13,7 @@ if TYPE_CHECKING:
 
 
 class Niveau:
-    """Niveau d'études. Compositions : Niveau ◆ Matiere (« enseigne »), Niveau ◆ Groupe (« est réparti en »)."""
+    """Niveau d'études. Compositions : Niveau Matiere ("enseigne"), Niveau Groupe ("est réparti en")."""
 
     def __init__(self, code: str, libelle: str) -> None:
         code, libelle = (code or "").strip().upper(), (libelle or "").strip()

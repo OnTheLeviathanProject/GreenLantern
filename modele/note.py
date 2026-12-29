@@ -13,12 +13,7 @@ if TYPE_CHECKING:
 
 
 class Note:
-    """Note d'un étudiant à une évaluation.
-
-    Attributs privés : valeur (float), dateSaisie (date).
-    Liens (associations du diagramme) : l'évaluation qui la contient (composition),
-    l'étudiant qui l'obtient, l'administrateur qui la saisit.
-    """
+    """Note d'un étudiant à une évaluation."""
 
     def __init__(self, valeur: float, evaluation: "Evaluation", etudiant: "Etudiant",
                  administrateur: "Administrateur | None" = None) -> None:

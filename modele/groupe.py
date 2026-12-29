@@ -12,7 +12,7 @@ if TYPE_CHECKING:
 
 
 class Groupe:
-    """Groupe d'étudiants (agrégation Groupe ◇ Etudiant : l'étudiant existe sans le groupe)."""
+    """Groupe d'étudiants (agrégation Groupe Etudiant : l'étudiant existe sans le groupe)."""
 
     def __init__(self, nom: str, anneeAcademique: str) -> None:
         nom = (nom or "").strip()

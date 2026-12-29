@@ -22,7 +22,7 @@ class Administrateur(Personne):
         if not identifiant or len(motDePasse or "") < 4:
             raise DonneeInvalideErreur("Identifiant obligatoire et mot de passe d'au moins 4 caractères.")
         self._identifiant = identifiant
-        self._motDePasse = self._hacher(motDePasse)   # le mot de passe n'est jamais stocké en clair
+        self._motDePasse = self._hacher(motDePasse)   # mot de passe haché
 
     @staticmethod
     def _hacher(mdp: str) -> str:
