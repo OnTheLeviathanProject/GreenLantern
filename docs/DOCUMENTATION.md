@@ -182,7 +182,7 @@ L'interface s'adapte à l'écran : hauteur des lignes et largeur des colonnes aj
 
 ## 5. Tests
 
-`tests/test_modele.py` contient 10 tests unitaires : classe abstraite, connexion, validation des notes, doublons, calcul pondéré, modification et suppression, recherches, résultats par groupe et par département, suppression en cascade, données invalides, jeu d'essai.
+`tests/test_modele.py` contient 11 tests unitaires : classe abstraite, connexion, validation des notes, doublons, calcul pondéré, modification et suppression, recherches (sans accents), résultats par groupe et par département, suppression en cascade, données invalides, âge plausible, jeu d'essai.
 
 ```bash
 python -m unittest discover -s tests -t .

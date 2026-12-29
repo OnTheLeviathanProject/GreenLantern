@@ -51,7 +51,7 @@ cd GestionNotes
 python -m unittest discover -s tests -t .
 ```
 
-Dans PyCharm : clic droit sur le dossier `tests` → **Run 'Python tests in tests'**. Résultat attendu : `Ran 10 tests … OK`.
+Dans PyCharm : clic droit sur le dossier `tests` → **Run 'Python tests in tests'**. Résultat attendu : `Ran 11 tests … OK`.
 
 ## 5. Organisation du projet
 
