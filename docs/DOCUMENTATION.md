@@ -124,7 +124,7 @@ Le lien **Déconnexion**, en haut à droite, ramène à la fenêtre de connexion
 
 1. Choisissez le département, le niveau, la matière, puis l'évaluation. Le bouton **+ Nouvelle évaluation** crée un contrôle, un TP ou un examen (libellé, date, note maximale).
 2. Cliquez sur un étudiant, tapez la note, puis **Enregistrer** (ou la touche Entrée). La sélection passe à l'étudiant suivant pour enchaîner les saisies.
-3. Si l'étudiant a déjà une note, **Enregistrer** la modifie. **Supprimer la note** l'efface après confirmation.
+3. Si l'étudiant a déjà une note, **Enregistrer** la modifie. **Supprimer la note** l'efface après confirmation ; ce bouton reste grisé tant que l'étudiant sélectionné n'a pas de note.
 4. **Saisie incorrecte** : le champ passe en rouge et un message, juste en dessous, explique le problème et la valeur attendue (par exemple « « Cd » n'est pas une note. Saisissez un nombre entre 0 et 20, par exemple 12,5. »). Aucune fenêtre à fermer : le texte erroné est sélectionné pour être corrigé directement, et le message disparaît dès que l'on tape.
 
 Les autres erreurs (matricule déjà inscrit, donnée incorrecte, étudiant introuvable…) s'affichent dans une boîte au style de l'application, qui dit **ce qui s'est passé** puis **que faire** ; Entrée ou Échap la ferme.
@@ -137,7 +137,7 @@ Le formulaire d'inscription est organisé en deux étapes numérotées :
 1. **Identité** : matricule, nom, prénom, date de naissance, sur quatre colonnes de même largeur, chaque libellé au-dessus de son champ et une aide en dessous (format attendu, exemple). Le lien **Proposer** remplit le prochain matricule libre du niveau choisi (par exemple INL1009).
 2. **Affectation** : département, niveau et groupe ; une phrase résume l'inscription (« Sera inscrit en Licence 1 · Informatique · groupe G1 »).
 
-Boutons **Effacer** et **Inscrire l'étudiant** (ou Entrée). Avant l'inscription, chaque champ est vérifié : un champ incorrect passe en rouge et son aide est remplacée par la correction attendue (matricule déjà utilisé et par qui, date impossible comme le 31/02, champ vide…). Une fois l'étudiant inscrit, le formulaire se vide et sa ligne est sélectionnée dans la liste. La liste permet aussi de changer un étudiant de groupe ou de le supprimer (avec ses notes).
+Boutons **Effacer** et **Inscrire l'étudiant** (ou Entrée). Avant l'inscription, chaque champ est vérifié : un champ incorrect passe en rouge et son aide est remplacée par la correction attendue (matricule déjà utilisé et par qui, date impossible comme le 31/02, champ vide…). Une fois l'étudiant inscrit, le formulaire se vide et sa ligne est sélectionnée dans la liste. L'âge à l'inscription doit être compris entre 15 et 80 ans. La liste permet aussi de changer un étudiant de groupe ou de le supprimer avec ses notes (bouton rouge, après confirmation). Ces deux boutons restent grisés tant qu'aucun étudiant n'est sélectionné.
 
 ### 4.5 Onglet « Coefficients »
 
