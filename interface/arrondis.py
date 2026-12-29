@@ -4,6 +4,11 @@ Tkinter dessine des angles droits. ttk permet cependant de remplacer le fond d'u
 découpée en 9 morceaux (les 4 coins restent intacts, les bords et le centre s'étirent) : c'est ce qui
 donne des cartes, des champs, des listes et des boutons arrondis, à toutes les tailles.
 Les images (PNG) sont dans ressources/ui, en taille normale et en @2x pour les écrans haute résolution.
+
+Performance : Tk remplit le centre et les bords en RÉPÉTANT les pixels de l'image. Avec un centre de
+quelques pixels, une grande carte demandait des milliers de copies à chaque affichage (jusqu'à 2 s par
+changement d'onglet). Les images ont donc un grand centre (160 à 512 px), et l'élément déclare une
+petite taille minimale (width/height) pour que ce grand centre n'agrandisse pas les widgets.
 """
 from __future__ import annotations
 
@@ -36,7 +41,11 @@ def installer(style: ttk.Style, echelle: float, couleurs: dict[str, str]) -> boo
             specs = [_img(base, double)]
             for etat, img in etats:
                 specs.append((etat, _img(img, double)))
-            style.element_create(nom_elem, "image", *specs, border=bord(base), sticky="nsew")
+            # width/height : taille demandée minimale (sinon le widget prendrait la taille de l'image,
+            # dont le grand centre ne sert qu'à accélérer l'étirement)
+            mini = 2 * bord(base) + 2
+            style.element_create(nom_elem, "image", *specs, border=bord(base), sticky="nsew", width=mini,
+                                 height=mini)
 
         element("Arrondi.carte", "carte")
         element("Arrondi.info", "info")
