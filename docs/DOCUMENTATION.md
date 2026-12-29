@@ -105,16 +105,16 @@ Le logo est rangé dans `interface/ressources/` en PNG à fond transparent, en p
 
 La fenêtre de connexion reprend la même identité visuelle (fond crème, bleus du logo, vert sauge). En cas d'erreur, un message s'affiche et la fenêtre fait une petite secousse. Une case permet d'afficher le mot de passe. Compte de démonstration : `admin` / `admin123`.
 
-### 4.2 Onglet « Tableau de bord »
+### 4.2 Page « Vue d'ensemble »
 
 ![Tableau de bord](captures/00_tableau_de_bord.png)
 
 Vue d'ensemble recalculée à chaque ouverture de l'onglet :
-- six indicateurs : étudiants, structure (départements et niveaux), matières, notes saisies, moyenne générale de l'établissement, taux de réussite ;
-- un histogramme de la moyenne de chaque matière (vert ≥ 14, bleu ≥ 12, orange ≥ 10, rouge < 10, ligne rouge à 10) ;
-- les 5 meilleurs étudiants et la liste des étudiants à suivre (moyenne générale < 10, ou au moins une matière sous 10).
+- quatre indicateurs : étudiants, moyenne générale, taux de réussite, notes saisies ;
+- la moyenne de chaque matière en barres horizontales (bleu nuit, rouge sous 10, repère discret à 10/20) ;
+- les 5 meilleures moyennes et la liste des étudiants à suivre (moyenne générale < 10, ou au moins une matière sous 10).
 
-Le bouton **Déconnexion**, en haut à droite, ramène à la fenêtre de connexion.
+Le lien **Déconnexion**, en haut à droite, ramène à la fenêtre de connexion.
 
 ### 4.3 Onglet « Saisie des notes »
 
@@ -152,6 +152,8 @@ Choisissez un niveau. Avec « (toutes – moyenne générale) », vous obtenez l
 - **Partie basse** : résultats d'un groupe dans une matière, de tous les étudiants d'une matière, ou moyennes générales de tout un département, avec export CSV.
 
 ### 4.8 Ergonomie
+
+**Direction visuelle** : interface épurée, pensée pour l'autorité et la lisibilité — fond crème, beaucoup d'espace, une seule couleur d'accent (les bleus du logo), le rouge réservé aux moyennes inférieures à 10. La navigation est une barre de liens texte (l'onglet actif est souligné) ; chaque page commence par un grand titre et une ligne d'explication ; les tableaux n'ont ni cadre ni couleur de fond d'en-tête.
 
 **Polices embarquées** : les titres et les chiffres utilisent **Montserrat** (le style des lettres du logo), le texte utilise **Inter**, très lisible à l'écran. Les fichiers sont dans `interface/ressources/polices/` (licence SIL Open Font License, fournie). Comme Tkinter ne lit pas un fichier de police directement, `interface/polices.py` les rend visibles avant la création de la fenêtre : police privée au programme sous Windows, configuration fontconfig temporaire sous Linux, CoreText sous macOS. Rien n'est installé sur l'ordinateur ; en cas d'échec, l'application garde la meilleure police déjà présente.
 

@@ -18,8 +18,9 @@ from modele import (Administrateur, Departement, Etablissement, Etudiant, Evalua
                     Matiere, Niveau, TypeEvaluation)
 
 TITRE = "Gestion des Notes d'Étudiants"
-BLEU, BLEU_FONCE, FOND, GRIS = "#0379B6", "#074667", "#F8FAFC", "#64748B"   # couleurs du logo
-VERT, ORANGE, ROUGE, BLANC, BORD = "#16A34A", "#D97706", "#DC2626", "#FFFFFF", "#E2E8F0"
+BLEU, BLEU_FONCE, FOND, GRIS = "#0379B6", "#074667", "#F7F5F0", "#6B7280"   # bleus du logo, fond crème
+VERT, ORANGE, ROUGE, BLANC, BORD = "#15803D", "#B45309", "#B42318", "#FFFFFF", "#ECE7DE"
+ENCRE = "#1F2937"            # texte principal (presque noir, plus doux que le noir pur)
 FAMILLE = "TkDefaultFont"     # police du texte (Inter, embarquée), choisie au démarrage
 FAMILLE_TITRE = "TkDefaultFont"  # police des titres et des chiffres (Montserrat, embarquée)
 ECHELLE = 1.0                 # facteur d'agrandissement de l'écran (HiDPI), calculé au démarrage
@@ -64,13 +65,14 @@ class Tableau(ttk.Frame):
         self.arbre = ttk.Treeview(self, columns=[c[0] for c in colonnes], show="headings", height=hauteur)
         self._sens = {}
         for cle, titre, larg in colonnes:
-            self.arbre.heading(cle, text=titre, command=lambda c=cle: self.trier(c))
+            self.arbre.heading(cle, text=titre.upper(), command=lambda c=cle: self.trier(c))
             self.arbre.column(cle, width=int(larg * ECHELLE), minwidth=50, anchor="w" if larg > 90 else "center")
         sb = ttk.Scrollbar(self, orient="vertical", command=self.arbre.yview)
         self.arbre.configure(yscrollcommand=sb.set)
         self.arbre.pack(side="left", fill="both", expand=True)
         sb.pack(side="right", fill="y")
-        self.arbre.tag_configure("pair", background="#F1F5F9")
+        self.configure(style="Carte.TFrame")
+        self.arbre.tag_configure("pair", background="#FBFAF7")
         self.arbre.tag_configure("echec", foreground="#B91C1C")
         self.arbre.tag_configure("excellent", foreground="#15803D")
 
@@ -91,7 +93,7 @@ class Tableau(ttk.Frame):
         self._sens[col] = not inverse
         for c, titre, _ in self.colonnes:
             fleche = (" ▼" if inverse else " ▲") if c == col else ""
-            self.arbre.heading(c, text=titre + fleche)
+            self.arbre.heading(c, text=titre.upper() + fleche)
 
     def exporterCSV(self, parent, nomFichier: str) -> str | None:
         """Enregistre le contenu du tableau dans un fichier CSV (séparateur « ; », lisible par Excel/LibreOffice)."""
@@ -339,30 +341,45 @@ class InterfaceGraphique:
         st = ttk.Style(self.fenetre)
         if "clam" in st.theme_names():
             st.theme_use("clam")
-        st.configure(".", font=police(), background=FOND)
+        self.fenetre.configure(bg=FOND)
+        st.configure(".", font=police(), background=FOND, foreground=ENCRE, bordercolor=BORD,
+                     lightcolor=BLANC, darkcolor=BORD, troughcolor=FOND, focuscolor=BLEU)
         st.configure("TFrame", background=FOND)
         st.configure("Carte.TFrame", background=BLANC)
-        st.configure("TLabel", background=FOND)
-        st.configure("TRadiobutton", background=FOND)
-        st.configure("TLabelframe", background=FOND, bordercolor=BORD)
+        st.configure("TLabel", background=FOND, foreground=ENCRE)
+        st.configure("TRadiobutton", background=FOND, foreground=ENCRE)
+        st.map("TRadiobutton", background=[("active", FOND)])
+        # cadres sans bordure : seul le titre de section structure la page
+        st.configure("TLabelframe", background=FOND, borderwidth=0, relief="flat")
         st.configure("TLabelframe.Label", background=FOND, foreground=BLEU_FONCE, font=police(11, True, titre=True))
+        st.configure("Page.TLabel", font=police(20, True, titre=True), foreground=BLEU_FONCE)
         st.configure("Titre.TLabel", font=police(16, True, titre=True), foreground=BLEU_FONCE)
         st.configure("Section.TLabel", font=police(11, True, titre=True), foreground=BLEU_FONCE)
         st.configure("Info.TLabel", foreground=GRIS)
-        st.configure("Treeview", rowheight=int(ligne * 1.7), font=police(), background=BLANC,
-                     fieldbackground=BLANC, bordercolor=BORD)
-        st.configure("Treeview.Heading", font=police(10, True), background="#E0F2FE", foreground=BLEU_FONCE,
-                     padding=(6, int(ligne * 0.35)), relief="flat")
-        st.map("Treeview", background=[("selected", BLEU)], foreground=[("selected", BLANC)])
-        st.map("Treeview.Heading", background=[("active", "#BAE6FD")])
-        st.configure("TButton", padding=(12, int(ligne * 0.3)))
-        st.configure("Accent.TButton", background=BLEU, foreground=BLANC, bordercolor=BLEU, font=police(10, True))
-        st.map("Accent.TButton", background=[("active", BLEU_FONCE)])
-        st.configure("TNotebook", background=FOND, borderwidth=0)
-        st.configure("TNotebook.Tab", padding=(18, int(ligne * 0.45)), font=police(10, True), foreground=GRIS)
-        st.map("TNotebook.Tab", background=[("selected", BLANC)], foreground=[("selected", BLEU_FONCE)])
-        st.configure("TCombobox", padding=4)
-        st.configure("TEntry", padding=4)
+        st.configure("Treeview", rowheight=int(ligne * 2.0), font=police(), background=BLANC,
+                     fieldbackground=BLANC, foreground=ENCRE, borderwidth=0, relief="flat")
+        st.configure("Treeview.Heading", font=police(9, True), background=BLANC, foreground=GRIS,
+                     padding=(8, int(ligne * 0.55)), relief="flat", borderwidth=0)
+        st.map("Treeview", background=[("selected", BLEU_FONCE)], foreground=[("selected", BLANC)])
+        st.map("Treeview.Heading", background=[("active", "#F3F1EC")])
+        st.layout("Treeview", [("Treeview.treearea", {"sticky": "nswe"})])     # pas de cadre autour
+        st.configure("TButton", padding=(16, int(ligne * 0.45)), background=BLANC, foreground=ENCRE,
+                     bordercolor=BORD, relief="flat")
+        st.map("TButton", background=[("active", "#F3F1EC")])
+        st.configure("Accent.TButton", background=BLEU_FONCE, foreground=BLANC, bordercolor=BLEU_FONCE,
+                     font=police(10, True))
+        st.map("Accent.TButton", background=[("active", BLEU)])
+        st.configure("TCombobox", padding=6, fieldbackground=BLANC, background=BLANC, arrowcolor=GRIS)
+        st.map("TCombobox", fieldbackground=[("readonly", BLANC)], selectbackground=[("readonly", BLANC)],
+               selectforeground=[("readonly", ENCRE)])
+        st.configure("TEntry", padding=6, fieldbackground=BLANC)
+        st.configure("TSpinbox", padding=6, fieldbackground=BLANC, arrowcolor=GRIS)
+        st.configure("Vertical.TScrollbar", background=FOND, troughcolor=FOND, bordercolor=FOND, arrowcolor=GRIS,
+                     lightcolor=FOND, darkcolor=FOND)
+        # onglets masqués : la navigation est une barre de liens minimaliste (voir _construire)
+        st.layout("Minimal.TNotebook.Tab", [])
+        st.configure("Minimal.TNotebook", background=FOND, borderwidth=0, bordercolor=FOND, lightcolor=FOND,
+                     darkcolor=FOND, tabmargins=0)
 
     # ------------------------------------------------------------------ méthodes du diagramme
     def lancer(self) -> None:
@@ -393,66 +410,86 @@ class InterfaceGraphique:
 
     def afficherMessage(self, texte: str, erreur: bool = False) -> None:
         """Affiche un message dans la barre d'état (et une boîte de dialogue en cas d'erreur)."""
-        self.etat.config(text=("✖  " if erreur else "✔  ") + texte, fg="#B91C1C" if erreur else "#15803D")
+        self.etat.config(text=texte, fg=ROUGE if erreur else GRIS)
         if erreur:
             messagebox.showerror(TITRE, texte, parent=self.fenetre)
 
     # ------------------------------------------------------------------ construction
     def _construire(self):
-        # bandeau d'en-tête
-        bandeau = tk.Frame(self.fenetre, bg=BLEU_FONCE, padx=20, pady=12)
-        bandeau.pack(fill="x")
-        gauche = tk.Frame(bandeau, bg=BLEU_FONCE)
-        gauche.pack(side="left")
-        self.logoBandeau = chargerImage("icone_64.png" if ECHELLE >= 1.4 else "icone_48.png")
+        e = ECHELLE
+        marge = int(36 * e)
+        # en-tête clair : logo, titre, utilisateur et déconnexion discrète
+        entete = tk.Frame(self.fenetre, bg=FOND, padx=marge, pady=int(18 * e))
+        entete.pack(fill="x")
+        self.logoBandeau = chargerImage("icone_48.png" if ECHELLE >= 1.4 else "icone_32.png")
         if self.logoBandeau:
-            tk.Label(gauche, image=self.logoBandeau, bg=BLEU_FONCE).pack(side="left")
-        else:
-            tk.Label(gauche, text="GN", bg=BLEU, fg=BLANC, font=police(14, True), width=3, pady=4).pack(side="left")
-        textes = tk.Frame(gauche, bg=BLEU_FONCE, padx=12)
-        textes.pack(side="left")
-        tk.Label(textes, text=TITRE, bg=BLEU_FONCE, fg=BLANC, font=police(16, True, titre=True)).pack(anchor="w")
-        lieu = f"{self._etablissement.nom} · {self._etablissement.ville}" if self._etablissement.ville \
-            else self._etablissement.nom
-        tk.Label(textes, text=lieu, bg=BLEU_FONCE, fg="#BAE6FD", font=police(10)).pack(anchor="w")
-        droite = tk.Frame(bandeau, bg=BLEU_FONCE)
-        droite.pack(side="right")
-        tk.Button(droite, text="Déconnexion", command=self._deconnexion, bg=BLEU, fg=BLANC, relief="flat",
-                  activebackground="#0369A1", activeforeground=BLANC, font=police(10, True), padx=14, pady=4,
-                  cursor="hand2", bd=0).pack(side="right", padx=(16, 0))
-        self.lblUtilisateur = tk.Label(droite, bg=BLEU_FONCE, fg=BLANC, font=police(10), justify="right")
-        self.lblUtilisateur.pack(side="right")
+            tk.Label(entete, image=self.logoBandeau, bg=FOND).pack(side="left")
+        tk.Label(entete, text=TITRE, bg=FOND, fg=BLEU_FONCE, font=police(13, True, titre=True)).pack(
+            side="left", padx=(int(12 * e), 0))
+        tk.Label(entete, text=f"   {self._etablissement.nom}", bg=FOND, fg=GRIS, font=police(10)).pack(side="left")
+        lien = tk.Label(entete, text="Déconnexion", bg=FOND, fg=BLEU, font=police(10, True), cursor="hand2")
+        lien.pack(side="right")
+        lien.bind("<Button-1>", lambda _e: self._deconnexion())
+        lien.bind("<Enter>", lambda _e: lien.config(font=police(10, True) + ("underline",)))
+        lien.bind("<Leave>", lambda _e: lien.config(font=police(10, True)))
+        self.lblUtilisateur = tk.Label(entete, bg=FOND, fg=GRIS, font=police(10))
+        self.lblUtilisateur.pack(side="right", padx=(0, int(20 * e)))
         self._majUtilisateur()
-
-        barre = tk.Frame(self.fenetre, bg=BLANC, highlightthickness=1, highlightbackground=BORD, highlightcolor=BORD)
-        barre.pack(fill="x", side="bottom")
-        self.etat = tk.Label(barre, text="Prêt.", bg=BLANC, fg=GRIS, font=police(10), anchor="w", padx=16, pady=6)
-        self.etat.pack(side="left", fill="x", expand=True)
-        tk.Label(barre, text="Données en mémoire (non persistantes)", bg=BLANC, fg=GRIS, font=police(9),
-                 padx=16).pack(side="right")
-        self.onglets = ttk.Notebook(self.fenetre)
-        self.onglets.pack(fill="both", expand=True, padx=14, pady=(12, 8))
-        self.ongBord = ttk.Frame(self.onglets, padding=14)
-        self.ongSaisie = ttk.Frame(self.onglets, padding=14)
-        self.ongEtudiants = ttk.Frame(self.onglets, padding=14)
-        self.ongCoef = ttk.Frame(self.onglets, padding=14)
-        self.ongMoyennes = ttk.Frame(self.onglets, padding=14)
-        self.ongRecherche = ttk.Frame(self.onglets, padding=14)
-        for f, t in ((self.ongBord, "Tableau de bord"), (self.ongSaisie, "Saisie des notes"),
+        # navigation : liens texte, l'onglet actif est souligné
+        nav = tk.Frame(self.fenetre, bg=FOND, padx=marge)
+        nav.pack(fill="x")
+        tk.Frame(self.fenetre, bg=BORD, height=1).pack(fill="x")
+        # barre d'état discrète
+        self.etat = tk.Label(self.fenetre, text="", bg=FOND, fg=GRIS, font=police(9), anchor="w", padx=marge,
+                             pady=int(8 * e))
+        self.etat.pack(fill="x", side="bottom")
+        self.onglets = ttk.Notebook(self.fenetre, style="Minimal.TNotebook")
+        self.onglets.pack(fill="both", expand=True, padx=marge, pady=(int(26 * e), 0))
+        self.ongBord = ttk.Frame(self.onglets)
+        self.ongSaisie = ttk.Frame(self.onglets)
+        self.ongEtudiants = ttk.Frame(self.onglets)
+        self.ongCoef = ttk.Frame(self.onglets)
+        self.ongMoyennes = ttk.Frame(self.onglets)
+        self.ongRecherche = ttk.Frame(self.onglets)
+        self._liens = {}
+        for f, t in ((self.ongBord, "Vue d'ensemble"), (self.ongSaisie, "Saisie des notes"),
                      (self.ongEtudiants, "Étudiants"), (self.ongCoef, "Coefficients"),
                      (self.ongMoyennes, "Moyennes"), (self.ongRecherche, "Recherche")):
             self.onglets.add(f, text=t)
+            item = tk.Frame(nav, bg=FOND, cursor="hand2")
+            item.pack(side="left", padx=(0, int(30 * e)))
+            lbl = tk.Label(item, text=t, bg=FOND, fg=GRIS, font=police(10), cursor="hand2", pady=int(8 * e))
+            lbl.pack()
+            trait = tk.Frame(item, bg=FOND, height=max(2, int(2 * e)))
+            trait.pack(fill="x")
+            for w in (item, lbl):
+                w.bind("<Button-1>", lambda _e, cible=f: self.onglets.select(cible))
+            self._liens[str(f)] = (lbl, trait)
         self._ongletTableauDeBord()
         self._ongletSaisie()
         self._ongletEtudiants()
         self._ongletCoefficients()
         self._ongletMoyennes()
         self._ongletRecherche()
-        self.onglets.bind("<<NotebookTabChanged>>", lambda _e: self._ongletChange())
+        self.onglets.bind("<<NotebookTabChanged>>", lambda _e: (self._majNavigation(), self._ongletChange()))
+        self._majNavigation()
+
+    def _majNavigation(self):
+        courant = self.onglets.select()
+        for cle, (lbl, trait) in self._liens.items():
+            actif = cle == courant
+            lbl.config(fg=BLEU_FONCE if actif else GRIS, font=police(10, actif))
+            trait.config(bg=BLEU if actif else FOND)
+
+    def _entete(self, f, titre: str, sousTitre: str | None = None):
+        """Titre de page (grand, en Montserrat) + une ligne d'explication, puis de l'espace."""
+        ttk.Label(f, text=titre, style="Page.TLabel").pack(anchor="w")
+        if sousTitre:
+            ttk.Label(f, text=sousTitre, style="Info.TLabel").pack(anchor="w", pady=(4, 0))
+        ttk.Frame(f, height=int(22 * ECHELLE)).pack()
 
     def _majUtilisateur(self):
-        self.lblUtilisateur.config(text=f"Connecté : {self._admin.getNomComplet()}\nAdministrateur "
-                                        f"({self._admin.identifiant})")
+        self.lblUtilisateur.config(text=self._admin.getNomComplet())
 
     def _deconnexion(self):
         if not messagebox.askyesno(TITRE, "Se déconnecter ?", parent=self.fenetre):
@@ -471,41 +508,38 @@ class InterfaceGraphique:
     # ================================================================== onglet 0 : tableau de bord
     def _ongletTableauDeBord(self):
         f = self.ongBord
-        ttk.Label(f, text="Vue d'ensemble de l'établissement", style="Titre.TLabel").pack(anchor="w")
-        ttk.Label(f, text="Indicateurs recalculés à chaque ouverture de l'onglet.",
-                  style="Info.TLabel").pack(anchor="w", pady=(0, 12))
+        e = ECHELLE
+        self._entete(f, "Vue d'ensemble", f"{self._etablissement.nom} · résultats de l'année en cours")
         self.cartes = tk.Frame(f, bg=FOND)
         self.cartes.pack(fill="x")
         bas = ttk.Frame(f)
-        bas.pack(fill="both", expand=True, pady=(14, 0))
-        gauche = tk.Frame(bas, bg=BLANC, highlightthickness=1, highlightbackground=BORD, highlightcolor=BORD)
+        bas.pack(fill="both", expand=True, pady=(int(28 * e), int(10 * e)))
+        gauche = ttk.Frame(bas)
         gauche.pack(side="left", fill="both", expand=True)
-        tk.Label(gauche, text="Moyenne de chaque matière", bg=BLANC, fg=BLEU_FONCE, font=police(11, True, titre=True),
-                 anchor="w", padx=14, pady=10).pack(fill="x")
-        self.graphique = tk.Canvas(gauche, bg=BLANC, highlightthickness=0)
-        self.graphique.pack(fill="both", expand=True, padx=14, pady=(0, 12))
+        ttk.Label(gauche, text="Moyenne par matière", style="Section.TLabel").pack(anchor="w")
+        self.graphique = tk.Canvas(gauche, bg=FOND, highlightthickness=0)
+        self.graphique.pack(fill="both", expand=True, pady=(int(10 * e), 0))
         self.graphique.bind("<Configure>", lambda _e: self._dessinerGraphique())
         droite = ttk.Frame(bas)
-        droite.pack(side="left", fill="both", padx=(14, 0))
-        ttk.Label(droite, text="Meilleurs étudiants (moyenne générale)", style="Section.TLabel").pack(anchor="w")
-        self.tabTop = Tableau(droite, [("rang", "Rang", 60), ("nom", "Nom et prénom", 200),
-                                       ("niv", "Niveau", 140), ("moy", "Moyenne", 90)], hauteur=5)
-        self.tabTop.pack(fill="x", pady=(6, 14))
-        ttk.Label(droite, text="Étudiants à suivre (moyenne < 10)", style="Section.TLabel").pack(anchor="w")
-        self.tabAlerte = Tableau(droite, [("nom", "Nom et prénom", 200), ("niv", "Niveau", 140),
-                                          ("moy", "Moyenne", 90), ("mat", "Matières < 10", 110)], hauteur=5)
-        self.tabAlerte.pack(fill="both", expand=True, pady=(6, 0))
+        droite.pack(side="left", fill="both", padx=(int(40 * e), 0))
+        ttk.Label(droite, text="Meilleures moyennes", style="Section.TLabel").pack(anchor="w")
+        self.tabTop = Tableau(droite, [("rang", "", 40), ("nom", "Étudiant", 210), ("niv", "Niveau", 80),
+                                       ("moy", "Moyenne", 80)], hauteur=5)
+        self.tabTop.pack(fill="x", pady=(int(10 * e), int(24 * e)))
+        ttk.Label(droite, text="À suivre", style="Section.TLabel").pack(anchor="w")
+        self.tabAlerte = Tableau(droite, [("nom", "Étudiant", 210), ("niv", "Niveau", 80),
+                                          ("moy", "Moyenne", 80), ("mat", "< 10", 50)], hauteur=4)
+        self.tabAlerte.pack(fill="both", expand=True, pady=(int(10 * e), 0))
         self._majTableauDeBord()
 
-    def _carte(self, titre: str, valeur: str, detail: str, couleur: str):
-        c = tk.Frame(self.cartes, bg=BLANC, highlightthickness=1, highlightbackground=BORD, highlightcolor=BORD)
-        c.pack(side="left", fill="both", expand=True, padx=(0, 12))
-        tk.Frame(c, bg=couleur, width=6).pack(side="left", fill="y")
-        corps = tk.Frame(c, bg=BLANC, padx=14, pady=10)
-        corps.pack(side="left", fill="both", expand=True)
-        tk.Label(corps, text=titre.upper(), bg=BLANC, fg=GRIS, font=police(9, True)).pack(anchor="w")
-        tk.Label(corps, text=valeur, bg=BLANC, fg=couleur, font=police(22, True, titre=True)).pack(anchor="w")
-        tk.Label(corps, text=detail, bg=BLANC, fg=GRIS, font=police(9)).pack(anchor="w")
+    def _carte(self, titre: str, valeur: str, detail: str, couleur: str = BLEU_FONCE):
+        e = ECHELLE
+        c = tk.Frame(self.cartes, bg=BLANC, padx=int(24 * e), pady=int(20 * e))
+        c.pack(side="left", fill="both", expand=True, padx=(0, int(18 * e)))
+        tk.Label(c, text=titre.upper(), bg=BLANC, fg=GRIS, font=police(9, True)).pack(anchor="w")
+        tk.Label(c, text=valeur, bg=BLANC, fg=couleur, font=police(26, True, titre=True)).pack(
+            anchor="w", pady=(int(6 * e), int(2 * e)))
+        tk.Label(c, text=detail, bg=BLANC, fg=GRIS, font=police(9)).pack(anchor="w")
 
     def _majTableauDeBord(self):
         if not hasattr(self, "cartes"):
@@ -521,27 +555,24 @@ class InterfaceGraphique:
         moyennes = {e: e.calculerMoyenneGenerale() for e in notes}
         moyEtab = sum(moyennes.values()) / len(moyennes) if moyennes else 0.0
         reussite = 100 * sum(1 for v in moyennes.values() if v >= 10) / len(moyennes) if moyennes else 0.0
-        self._carte("Étudiants", str(len(etab.getEtudiants())), f"{len(notes)} avec des notes", BLEU)
-        self._carte("Structure", f"{len(deps)} · {len(niveaux)}", "départements · niveaux", "#7C3AED")
-        self._carte("Matières", str(len(matieres)),
-                    f"{sum(len(m.getEvaluations()) for m in matieres)} évaluations", "#0891B2")
-        self._carte("Notes saisies", str(nbNotes), "contrôles, TP et examens", ORANGE)
-        self._carte("Moyenne générale", f"{moyEtab:.2f}", "sur 20, tout l'établissement", couleurMoyenne(moyEtab))
-        self._carte("Taux de réussite", f"{reussite:.0f} %", "moyenne générale ≥ 10",
-                    VERT if reussite >= 50 else ROUGE)
+        self._carte("Étudiants", str(len(etab.getEtudiants())),
+                    f"{len(deps)} départements · {len(niveaux)} niveaux")
+        self._carte("Moyenne générale", f"{moyEtab:.2f}", "sur 20", BLEU_FONCE if moyEtab >= 10 else ROUGE)
+        self._carte("Réussite", f"{reussite:.0f} %", "moyenne générale ≥ 10", BLEU_FONCE if reussite >= 50 else ROUGE)
+        self._carte("Notes saisies", str(nbNotes), f"{len(matieres)} matières")
         # meilleurs étudiants
         self.tabTop.vider()
         classement = sorted(moyennes.items(), key=lambda x: x[1], reverse=True)
         for i, (e, moy) in enumerate(classement[:5], start=1):
             niv = e.groupe.niveau if e.groupe else None
-            self.tabTop.ajouter((i, e.getNomComplet(), str(niv) if niv else "", f"{moy:.2f}"), excellent=moy >= 14)
+            self.tabTop.ajouter((i, e.getNomComplet(), niv.code if niv else "", f"{moy:.2f}"))
         # étudiants à suivre
         self.tabAlerte.vider()
         for e, moy in sorted(moyennes.items(), key=lambda x: x[1]):
             faibles = [m for m in e.getMatieres() if m.calculerMoyenne(e) < 10]
             if moy < 10 or faibles:
                 niv = e.groupe.niveau if e.groupe else None
-                self.tabAlerte.ajouter((e.getNomComplet(), str(niv) if niv else "", f"{moy:.2f}", len(faibles)),
+                self.tabAlerte.ajouter((e.getNomComplet(), niv.code if niv else "", f"{moy:.2f}", len(faibles)),
                                        echec=moy < 10)
         self._statsMatieres = []
         for m in matieres:
@@ -552,7 +583,7 @@ class InterfaceGraphique:
         self._dessinerGraphique()
 
     def _dessinerGraphique(self):
-        """Histogramme horizontal des moyennes par matière (couleur selon le niveau de réussite)."""
+        """Barres horizontales sobres : une seule couleur, rouge seulement sous 10, repère discret à 10."""
         cv = self.graphique
         cv.delete("all")
         stats = getattr(self, "_statsMatieres", [])
@@ -560,23 +591,24 @@ class InterfaceGraphique:
         if not stats or w < 50 or h < 50:
             return
         fnt = tkfont.Font(family=FAMILLE, size=10)
-        marge_g = max(fnt.measure(nom) for nom, _ in stats) + 24
-        marge_d, haut = fnt.measure("20.00") + 24, 10
-        pas = min(42 * ECHELLE, (h - 40) / len(stats))
+        gras = tkfont.Font(family=FAMILLE, size=10, weight="bold")
+        marge_g = max(fnt.measure(nom) for nom, _ in stats) + int(20 * ECHELLE)
+        marge_d = gras.measure("20.00") + int(16 * ECHELLE)
+        pas = min(40 * ECHELLE, (h - 30) / len(stats))
         larg = w - marge_g - marge_d
-        for v in (0, 5, 10, 15, 20):
-            x = marge_g + larg * v / 20
-            cv.create_line(x, haut, x, haut + pas * len(stats), fill=BORD, dash=(2, 3) if v != 10 else ())
-            cv.create_text(x, haut + pas * len(stats) + 12, text=str(v), fill=GRIS, font=police(9))
+        epais = max(6, pas * 0.32)
         x10 = marge_g + larg / 2
-        cv.create_line(x10, haut, x10, haut + pas * len(stats), fill=ROUGE, width=1)
+        bas = pas * len(stats)
+        cv.create_line(x10, 0, x10, bas, fill=BORD, dash=(3, 4))
+        cv.create_text(x10, bas + 12, text="10 / 20", fill=GRIS, font=police(8))
         for i, (nom, moy) in enumerate(stats):
-            y = haut + i * pas + pas * 0.18
-            yb = y + pas * 0.64
-            cv.create_text(marge_g - 10, (y + yb) / 2, text=nom, anchor="e", fill="#1E293B", font=police(10))
-            cv.create_rectangle(marge_g, y, marge_g + larg * moy / 20, yb, fill=couleurMoyenne(moy), width=0)
-            cv.create_text(marge_g + larg * moy / 20 + 8, (y + yb) / 2, text=f"{moy:.2f}", anchor="w",
-                           fill="#1E293B", font=police(10, True))
+            yc = i * pas + pas / 2
+            cv.create_text(marge_g - int(14 * ECHELLE), yc, text=nom, anchor="e", fill=GRIS, font=fnt)
+            cv.create_line(marge_g, yc, marge_g + larg, yc, fill="#EFEBE4", width=epais, capstyle="round")
+            couleur = BLEU_FONCE if moy >= 10 else ROUGE
+            cv.create_line(marge_g, yc, marge_g + larg * moy / 20, yc, fill=couleur, width=epais, capstyle="round")
+            cv.create_text(marge_g + larg + int(10 * ECHELLE), yc, text=f"{moy:.2f}", anchor="w", fill=ENCRE,
+                           font=gras)
 
     def _ongletChange(self):
         courant = self.onglets.select()
@@ -613,6 +645,7 @@ class InterfaceGraphique:
     # ================================================================== onglet 1 : saisie des notes
     def _ongletSaisie(self):
         f = self.ongSaisie
+        self._entete(f, "Saisie des notes", "Choisissez une évaluation, puis un étudiant.")
         self.selSaisie = SelecteurCursus(f, self._etablissement, quandChange=self._chargerEvaluations)
         self.selSaisie.pack(anchor="w")
         ligne = ttk.Frame(f)
@@ -769,6 +802,7 @@ class InterfaceGraphique:
     # ================================================================== onglet 2 : étudiants (CRUD)
     def _ongletEtudiants(self):
         f = self.ongEtudiants
+        self._entete(f, "Étudiants", "Inscriptions, groupes et suppressions.")
         form = ttk.LabelFrame(f, text="Inscrire un étudiant", padding=12)
         form.pack(fill="x")
         self.varsEtu = {k: tk.StringVar() for k in ("mat", "nom", "prenom", "naiss")}
@@ -859,8 +893,7 @@ class InterfaceGraphique:
     # ================================================================== onglet 3 : coefficients
     def _ongletCoefficients(self):
         f = self.ongCoef
-        ttk.Label(f, text="Les coefficients des contrôles, TP et examens sont propres à chaque matière.",
-                  style="Info.TLabel").pack(anchor="w", pady=(0, 8))
+        self._entete(f, "Coefficients", "Poids des contrôles, TP et examens dans la moyenne de chaque matière.")
         self.selCoef = SelecteurCursus(f, self._etablissement, quandChange=self._chargerCoefficients)
         self.selCoef.pack(anchor="w")
         cadre = ttk.LabelFrame(f, text="Pondération", padding=16)
@@ -901,6 +934,7 @@ class InterfaceGraphique:
     # ================================================================== onglet 4 : moyennes
     def _ongletMoyennes(self):
         f = self.ongMoyennes
+        self._entete(f, "Moyennes et classements")
         self.selMoy = SelecteurCursus(f, self._etablissement, matiereOptionnelle=True,
                                       quandChange=self._calculerMoyennes)
         self.selMoy.pack(anchor="w")
@@ -943,6 +977,7 @@ class InterfaceGraphique:
     # ================================================================== onglet 5 : recherche
     def _ongletRecherche(self):
         f = self.ongRecherche
+        self._entete(f, "Recherche")
         haut = ttk.LabelFrame(f, text="Notes d'un étudiant (par nom, matricule ou niveau)", padding=10)
         haut.pack(fill="x")
         ligne = ttk.Frame(haut)
