@@ -56,10 +56,12 @@ def installer(style: ttk.Style, echelle: float, couleurs: dict[str, str]) -> boo
         element("Arrondi.champErreur", "champ_erreur")
         element("Arrondi.champDoux", "champ_doux", ("focus", "champ_focus"))
         element("Arrondi.liste", "champ", ("focus", "champ_focus"), ("active", "champ_focus"))
-        element("Arrondi.bouton", "bouton", ("pressed", "bouton_presse"), ("active", "bouton_actif"))
+        element("Arrondi.bouton", "bouton", ("disabled", "bouton_desactive"), ("pressed", "bouton_presse"),
+                ("active", "bouton_actif"))
         element("Arrondi.accent", "accent", ("pressed", "accent_presse"), ("active", "accent_actif"))
         element("Arrondi.bandeau", "bandeau", ("active", "bandeau_actif"))
-        element("Arrondi.danger", "danger", ("pressed", "danger_presse"), ("active", "danger_actif"))
+        element("Arrondi.danger", "danger", ("disabled", "danger_desactive"), ("pressed", "danger_presse"),
+                ("active", "danger_actif"))
         style.element_create("Arrondi.chevron", "image", _img("chevron", double), sticky="")
     except (tk.TclError, OSError):
         return False

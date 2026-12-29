@@ -572,6 +572,9 @@ class InterfaceGraphique:
         st.configure("Bandeau.TButton", foreground=BLANC, font=police(12, True), padding=(14, int(ligne * 0.18)))
         st.configure("TButton", padding=(12, int(ligne * 0.22)))
         st.configure("Danger.TButton", foreground=BLANC, font=police(12, True), padding=(12, int(ligne * 0.22)))
+        # bouton grisé tant que l'action n'est pas possible (aucune ligne sélectionnée, par exemple)
+        st.map("TButton", foreground=[("disabled", "#98A2B3")])
+        st.map("Danger.TButton", foreground=[("disabled", "#98A2B3")])
 
     # ------------------------------------------------------------------ méthodes du diagramme
     def lancer(self) -> None:
@@ -881,8 +884,9 @@ class InterfaceGraphique:
         self.varNote.trace_add("write", lambda *_a: self._effacerErreurNote())
         ttk.Button(form, text="Enregistrer", style="Accent.TButton",
                    command=self._enregistrerNote).pack(fill="x", pady=2)
-        ttk.Button(form, text="Supprimer la note", style="Danger.TButton", command=self._supprimerNote,
-                   cursor="hand2").pack(fill="x", pady=2)
+        self.btnSupprNote = ttk.Button(form, text="Supprimer la note", style="Danger.TButton",
+                                       command=self._supprimerNote, cursor="hand2")
+        self.btnSupprNote.pack(fill="x", pady=2)
         ttk.Label(form, text="Valeurs admises : de 0 à la note maximale\n(virgule ou point).",
                   style="Info.TLabel").pack(anchor="w", pady=(int(10 * e), 0))
         self._chargerEvaluations()
@@ -918,9 +922,19 @@ class InterfaceGraphique:
         self.varNote.set("")
         if garde and self.tabNotes.arbre.exists(garde):
             self.tabNotes.arbre.selection_set(garde)
+        self._majBoutonNote()
+
+    def _majBoutonNote(self):
+        """« Supprimer la note » n'est actif que si l'étudiant sélectionné a une note à cette évaluation."""
+        if not hasattr(self, "btnSupprNote"):
+            return
+        mat, ev = self.tabNotes.selection(), self._evaluation()
+        a_note = bool(mat and ev and ev.noteDe(self._etablissement.rechercherParMatricule(mat)))
+        self.btnSupprNote.state(["!disabled"] if a_note else ["disabled"])
 
     def _noteSelectionnee(self):
         mat, ev = self.tabNotes.selection(), self._evaluation()
+        self._majBoutonNote()
         if not mat:
             return
         e = self._etablissement.rechercherParMatricule(mat)
@@ -1099,13 +1113,18 @@ class InterfaceGraphique:
         barre = ttk.Frame(liste)
         barre.pack(fill="x", pady=(0, int(10 * e)))
         ttk.Label(barre, text="Étudiants inscrits", style="Section.TLabel").pack(side="left")
-        ttk.Button(barre, text="Supprimer l'étudiant sélectionné", style="Danger.TButton",
-                   command=self._supprimerEtudiant, cursor="hand2").pack(side="right")
-        ttk.Button(barre, text="Changer de groupe", command=self._changerGroupe).pack(side="right", padx=6)
+        self.btnSupprEtu = ttk.Button(barre, text="Supprimer l'étudiant sélectionné", style="Danger.TButton",
+                                      command=self._supprimerEtudiant, cursor="hand2")
+        self.btnSupprEtu.pack(side="right")
+        self.btnChangerGrp = ttk.Button(barre, text="Changer de groupe", command=self._changerGroupe)
+        self.btnChangerGrp.pack(side="right", padx=6)
+        self.lblSelEtu = ttk.Label(barre, text="", style="Info.TLabel")
+        self.lblSelEtu.pack(side="right", padx=(0, int(14 * e)))
         self.tabEtu = Tableau(liste, [("mat", "Matricule", 110), ("nom", "Nom", 150), ("prenom", "Prénom", 150),
                                       ("naiss", "Naissance", 100), ("dep", "Département", 150),
                                       ("niv", "Niveau", 140), ("grp", "Groupe", 80)], hauteur=14)
         self.tabEtu.pack(fill="both", expand=True)
+        self.tabEtu.arbre.bind("<<TreeviewSelect>>", lambda _e: self._majBoutonsEtu(), add="+")
         self._chargerEtudiants()
 
     def _etape(self, parent, numero: str, titre: str):
@@ -1237,6 +1256,21 @@ class InterfaceGraphique:
             self.tabEtu.ajouter((e.matricule, e.nom, e.prenom, f"{e.dateNaissance:%d/%m/%Y}",
                                  dep.nom if dep else "", niv.libelle if niv else "", g.nom if g else ""),
                                 iid=e.matricule)
+        self._majBoutonsEtu()
+
+    def _majBoutonsEtu(self):
+        """Boutons grisés tant qu'aucun étudiant n'est sélectionné ; rappel de la sélection à côté."""
+        if not hasattr(self, "btnSupprEtu"):
+            return
+        mat = self.tabEtu.selection()
+        etat = ["!disabled"] if mat else ["disabled"]
+        self.btnSupprEtu.state(etat)
+        self.btnChangerGrp.state(etat)
+        if mat:
+            e = self._etablissement.rechercherParMatricule(mat)
+            self.lblSelEtu.config(text=f"Sélection : {e.getNomComplet()} ({e.matricule})")
+        else:
+            self.lblSelEtu.config(text="Cliquez sur un étudiant pour le modifier ou le supprimer")
 
     def _supprimerEtudiant(self):
         mat = self.tabEtu.selection()
