@@ -74,7 +74,7 @@ Les compositions se voient aussi dans le comportement : supprimer un étudiant e
 | Note | Nombre (virgule ou point accepté) compris entre 0 et la note maximale de l'évaluation (20 par défaut). Une seule note par étudiant et par évaluation. |
 | Matricule | 3 à 15 caractères (lettres, chiffres, tiret), unique dans l'établissement |
 | Nom, prénom | obligatoires (le nom est mis en majuscules) |
-| Date | format `JJ/MM/AAAA` ; une date de naissance doit être passée |
+| Date | format `JJ/MM/AAAA` ; une date de naissance doit être passée et donner un âge de 15 à 80 ans |
 | Coefficient | nombre positif ou nul |
 | Mot de passe | au moins 4 caractères, stocké haché (SHA-256) |
 

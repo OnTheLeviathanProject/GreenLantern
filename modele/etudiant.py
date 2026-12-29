@@ -18,6 +18,13 @@ class Etudiant(Personne):
     """Étudiant (hérite de Personne). Associations : « obtient » des notes, « regroupe » (groupe), « inscrit »."""
 
     MOTIF_MATRICULE = re.compile(r"^[A-Za-z0-9-]{3,15}$")
+    AGE_MIN, AGE_MAX = 15, 80          # âge plausible pour un étudiant à l'inscription
+
+    @staticmethod
+    def calculerAge(naissance: date, jour: date | None = None) -> int:
+        """Âge en années révolues à la date « jour » (aujourd'hui par défaut)."""
+        jour = jour or date.today()
+        return jour.year - naissance.year - ((jour.month, jour.day) < (naissance.month, naissance.day))
 
     def __init__(self, matricule: str, nom: str, prenom: str, dateNaissance: date) -> None:
         super().__init__(nom, prenom)
@@ -26,6 +33,10 @@ class Etudiant(Personne):
             raise DonneeInvalideErreur("Matricule invalide : 3 à 15 caractères (lettres, chiffres, tiret).")
         if not isinstance(dateNaissance, date) or dateNaissance >= date.today():
             raise DonneeInvalideErreur("La date de naissance doit être une date passée.")
+        age = self.calculerAge(dateNaissance)
+        if not self.AGE_MIN <= age <= self.AGE_MAX:
+            raise DonneeInvalideErreur(f"Âge peu plausible ({age} ans) : un étudiant doit avoir entre "
+                                       f"{self.AGE_MIN} et {self.AGE_MAX} ans.")
         self._matricule = matricule
         self._dateNaissance = dateNaissance
         self._notes: list["Note"] = []        # réalisation de l'association « obtient »

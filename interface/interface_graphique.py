@@ -1053,7 +1053,7 @@ class InterfaceGraphique:
         specs = (("mat", "Matricule", "3 à 15 lettres ou chiffres, ex. : INL1021"),
                  ("nom", "Nom", "Écrit en majuscules automatiquement"),
                  ("prenom", "Prénom", "Un ou plusieurs prénoms"),
-                 ("naiss", "Date de naissance", "JJ/MM/AAAA, ex. : 14/03/2004"))
+                 ("naiss", "Date de naissance", "JJ/MM/AAAA, ex. : 14/03/2004 (15 à 80 ans)"))
         for i, (k, lib, aide) in enumerate(specs):
             grille.columnconfigure(i, weight=1, uniform="champ")
             cellule = ttk.Frame(grille)
@@ -1186,10 +1186,13 @@ class InterfaceGraphique:
         else:
             try:
                 naissance = lireDate(v["naiss"])
+                age = Etudiant.calculerAge(naissance)
                 if naissance >= date.today():
                     erreurs["naiss"] = "La date de naissance doit être dans le passé."
-                elif naissance.year < 1930:
-                    erreurs["naiss"] = "Vérifiez l'année de naissance."
+                elif not Etudiant.AGE_MIN <= age <= Etudiant.AGE_MAX:
+                    erreurs["naiss"] = (f"L'étudiant aurait {age} an{'s' if age > 1 else ''} : l'âge doit être "
+                                        f"compris entre {Etudiant.AGE_MIN} et {Etudiant.AGE_MAX} ans. "
+                                        "Vérifiez l'année.")
             except GestionNotesErreur:
                 erreurs["naiss"] = "Format attendu JJ/MM/AAAA, par exemple 14/03/2004."
         i = self.cbGrpEtu.current()
