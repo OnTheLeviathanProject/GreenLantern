@@ -11,6 +11,7 @@ import tkinter.font as tkfont
 from datetime import date, datetime
 from tkinter import filedialog, messagebox, ttk
 
+from interface.polices import POLICE_TEXTE, POLICE_TITRE, enregistrerPolices
 from interface.ecran_demarrage import (BORDURE, CREME, LOGO_BLEU, LOGO_NUIT, SAUGE, SAUGE_CLAIR, TEXTE_DOUX,
                                       EcranDemarrage, chargerImage, dessinerEmbleme)
 from modele import (Administrateur, Departement, Etablissement, Etudiant, Evaluation, GestionNotesErreur,
@@ -19,12 +20,14 @@ from modele import (Administrateur, Departement, Etablissement, Etudiant, Evalua
 TITRE = "Gestion des Notes d'Étudiants"
 BLEU, BLEU_FONCE, FOND, GRIS = "#0379B6", "#074667", "#F8FAFC", "#64748B"   # couleurs du logo
 VERT, ORANGE, ROUGE, BLANC, BORD = "#16A34A", "#D97706", "#DC2626", "#FFFFFF", "#E2E8F0"
-FAMILLE = "TkDefaultFont"     # remplacée au démarrage par la meilleure police disponible
+FAMILLE = "TkDefaultFont"     # police du texte (Inter, embarquée), choisie au démarrage
+FAMILLE_TITRE = "TkDefaultFont"  # police des titres et des chiffres (Montserrat, embarquée)
 ECHELLE = 1.0                 # facteur d'agrandissement de l'écran (HiDPI), calculé au démarrage
 
 
-def police(taille: int = 10, gras: bool = False) -> tuple:
-    return (FAMILLE, taille, "bold") if gras else (FAMILLE, taille)
+def police(taille: int = 10, gras: bool = False, titre: bool = False) -> tuple:
+    famille = FAMILLE_TITRE if titre else FAMILLE
+    return (famille, taille, "bold") if gras else (famille, taille)
 
 
 def couleurMoyenne(moy: float) -> str:
@@ -216,7 +219,7 @@ class FenetreConnexion(tk.Toplevel):
             cv = tk.Canvas(conteneur, width=taille, height=taille, bg=CREME, highlightthickness=0)
             cv.pack()
             dessinerEmbleme(cv, taille / 2, taille / 2, taille * 0.40, 1.0, fond=CREME)
-        tk.Label(conteneur, text=TITRE, bg=CREME, fg=LOGO_NUIT, font=police(18, True)).pack(pady=(10, 0))
+        tk.Label(conteneur, text=TITRE, bg=CREME, fg=LOGO_NUIT, font=police(17, True, titre=True)).pack(pady=(10, 0))
         tk.Label(conteneur, text="Espace administrateur", bg=CREME, fg=TEXTE_DOUX, font=police(11)).pack(
             pady=(2, int(18 * e)))
         # carte blanche
@@ -306,6 +309,7 @@ class InterfaceGraphique:
         self._etablissement = etablissement
         self._administrateurs = administrateurs
         self._admin: Administrateur | None = None
+        enregistrerPolices()            # Montserrat et Inter, avant la création de la fenêtre Tk
         self.fenetre = tk.Tk()
         self.fenetre.title(f"{TITRE} – {etablissement.nom}")
         self._styles()
@@ -320,10 +324,11 @@ class InterfaceGraphique:
     # ------------------------------------------------------------------ apparence
     def _styles(self):
         """Choisit la meilleure police installée et adapte la hauteur des lignes à l'écran (HiDPI compris)."""
-        global FAMILLE, ECHELLE
+        global FAMILLE, FAMILLE_TITRE, ECHELLE
         dispo = set(tkfont.families(self.fenetre))
-        FAMILLE = next((f for f in ("Inter", "Segoe UI", "Cantarell", "Noto Sans", "Ubuntu", "DejaVu Sans",
+        FAMILLE = next((f for f in (POLICE_TEXTE, "Segoe UI", "Cantarell", "Noto Sans", "Ubuntu", "DejaVu Sans",
                                     "Helvetica") if f in dispo), "TkDefaultFont")
+        FAMILLE_TITRE = POLICE_TITRE if POLICE_TITRE in dispo else FAMILLE
         for nom in ("TkDefaultFont", "TkTextFont", "TkMenuFont", "TkHeadingFont"):
             try:
                 tkfont.nametofont(nom).configure(family=FAMILLE, size=10)
@@ -340,9 +345,9 @@ class InterfaceGraphique:
         st.configure("TLabel", background=FOND)
         st.configure("TRadiobutton", background=FOND)
         st.configure("TLabelframe", background=FOND, bordercolor=BORD)
-        st.configure("TLabelframe.Label", background=FOND, foreground=BLEU_FONCE, font=police(11, True))
-        st.configure("Titre.TLabel", font=police(15, True), foreground=BLEU_FONCE)
-        st.configure("Section.TLabel", font=police(11, True), foreground=BLEU_FONCE)
+        st.configure("TLabelframe.Label", background=FOND, foreground=BLEU_FONCE, font=police(11, True, titre=True))
+        st.configure("Titre.TLabel", font=police(16, True, titre=True), foreground=BLEU_FONCE)
+        st.configure("Section.TLabel", font=police(11, True, titre=True), foreground=BLEU_FONCE)
         st.configure("Info.TLabel", foreground=GRIS)
         st.configure("Treeview", rowheight=int(ligne * 1.7), font=police(), background=BLANC,
                      fieldbackground=BLANC, bordercolor=BORD)
@@ -364,7 +369,7 @@ class InterfaceGraphique:
         """Écran de démarrage, puis connexion, puis fenêtre principale."""
         self.fenetre.withdraw()
         accueil = EcranDemarrage(self.fenetre, TITRE, f"{self._etablissement.nom} · Espace administrateur",
-                                 FAMILLE)
+                                 FAMILLE_TITRE)
         self.fenetre.wait_window(accueil)
         connexion = FenetreConnexion(self.fenetre, self._administrateurs)
         self.fenetre.wait_window(connexion)
@@ -406,7 +411,7 @@ class InterfaceGraphique:
             tk.Label(gauche, text="GN", bg=BLEU, fg=BLANC, font=police(14, True), width=3, pady=4).pack(side="left")
         textes = tk.Frame(gauche, bg=BLEU_FONCE, padx=12)
         textes.pack(side="left")
-        tk.Label(textes, text=TITRE, bg=BLEU_FONCE, fg=BLANC, font=police(16, True)).pack(anchor="w")
+        tk.Label(textes, text=TITRE, bg=BLEU_FONCE, fg=BLANC, font=police(16, True, titre=True)).pack(anchor="w")
         lieu = f"{self._etablissement.nom} · {self._etablissement.ville}" if self._etablissement.ville \
             else self._etablissement.nom
         tk.Label(textes, text=lieu, bg=BLEU_FONCE, fg="#BAE6FD", font=police(10)).pack(anchor="w")
@@ -475,7 +480,7 @@ class InterfaceGraphique:
         bas.pack(fill="both", expand=True, pady=(14, 0))
         gauche = tk.Frame(bas, bg=BLANC, highlightthickness=1, highlightbackground=BORD, highlightcolor=BORD)
         gauche.pack(side="left", fill="both", expand=True)
-        tk.Label(gauche, text="Moyenne de chaque matière", bg=BLANC, fg=BLEU_FONCE, font=police(11, True),
+        tk.Label(gauche, text="Moyenne de chaque matière", bg=BLANC, fg=BLEU_FONCE, font=police(11, True, titre=True),
                  anchor="w", padx=14, pady=10).pack(fill="x")
         self.graphique = tk.Canvas(gauche, bg=BLANC, highlightthickness=0)
         self.graphique.pack(fill="both", expand=True, padx=14, pady=(0, 12))
@@ -499,7 +504,7 @@ class InterfaceGraphique:
         corps = tk.Frame(c, bg=BLANC, padx=14, pady=10)
         corps.pack(side="left", fill="both", expand=True)
         tk.Label(corps, text=titre.upper(), bg=BLANC, fg=GRIS, font=police(9, True)).pack(anchor="w")
-        tk.Label(corps, text=valeur, bg=BLANC, fg=couleur, font=police(22, True)).pack(anchor="w")
+        tk.Label(corps, text=valeur, bg=BLANC, fg=couleur, font=police(22, True, titre=True)).pack(anchor="w")
         tk.Label(corps, text=detail, bg=BLANC, fg=GRIS, font=police(9)).pack(anchor="w")
 
     def _majTableauDeBord(self):
