@@ -73,7 +73,8 @@ GestionNotes/
 │   ├── type_evaluation.py       TypeEvaluation «enumeration»
 │   └── exceptions.py            erreurs de l'application
 ├── interface/
-│   ├── ecran_demarrage.py       écran de démarrage animé et emblème
+│   ├── ecran_demarrage.py       écran de démarrage animé
+│   ├── ressources/              logo de l'application (PNG, plusieurs tailles)
 │   └── interface_graphique.py   InterfaceGraphique (Tkinter)
 ├── donnees/
 │   └── jeu_essai.py             données de démonstration chargées au démarrage

@@ -99,9 +99,11 @@ Un type sans note, ou de coefficient 0, n'entre pas dans le calcul.
 
 ### 4.1 Écran de démarrage et connexion
 
-Au lancement, un écran de démarrage animé (environ 2 secondes, un clic ou une touche le passe) présente l'emblème de l'application, dessiné entièrement en code (`interface/ecran_demarrage.py`) : un anneau qui se trace, trois barres de notes qui montent, puis une étincelle qui s'allume au sommet de la plus haute — la progression de l'étudiant qui « s'éclaire ». L'animation tourne à environ 60 images par seconde avec des courbes d'accélération (ease-out, effet ressort) et un fondu d'entrée et de sortie.
+Au lancement, un écran de démarrage animé (environ 2 secondes, un clic ou une touche le passe) présente le logo de l'application (`interface/ecran_demarrage.py`) : un anneau bleu se trace autour du logo, le logo monte et se révèle, une étincelle s'allume à son coin, puis le titre apparaît lettre par lettre au-dessus d'une barre de chargement. L'animation tourne à environ 60 images par seconde avec des courbes d'accélération (ease-out, effet ressort) et un fondu d'entrée et de sortie.
 
-La fenêtre de connexion reprend la même identité visuelle (fond crème, terre cuite, bleu nuit, vert sauge). En cas d'erreur, un message s'affiche et la fenêtre fait une petite secousse. Une case permet d'afficher le mot de passe. Compte de démonstration : `admin` / `admin123`.
+Le logo est rangé dans `interface/ressources/` en PNG à fond transparent, en plusieurs tailles (Tkinter ne redimensionne pas les images en douceur ; la bonne taille est choisie selon l'écran). Si une image manque, un emblème dessiné en code la remplace. Le logo sert aussi d'icône de fenêtre et apparaît dans le bandeau.
+
+La fenêtre de connexion reprend la même identité visuelle (fond crème, bleus du logo, vert sauge). En cas d'erreur, un message s'affiche et la fenêtre fait une petite secousse. Une case permet d'afficher le mot de passe. Compte de démonstration : `admin` / `admin123`.
 
 ### 4.2 Onglet « Tableau de bord »
 

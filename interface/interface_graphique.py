@@ -11,13 +11,13 @@ import tkinter.font as tkfont
 from datetime import date, datetime
 from tkinter import filedialog, messagebox, ttk
 
-from interface.ecran_demarrage import (BORDURE, CREME, NUIT, SAUGE, SAUGE_CLAIR, TERRE, TEXTE_DOUX,
-                                      EcranDemarrage, dessinerEmbleme)
+from interface.ecran_demarrage import (BORDURE, CREME, LOGO_BLEU, LOGO_NUIT, SAUGE, SAUGE_CLAIR, TEXTE_DOUX,
+                                      EcranDemarrage, chargerImage, dessinerEmbleme)
 from modele import (Administrateur, Departement, Etablissement, Etudiant, Evaluation, GestionNotesErreur,
                     Matiere, Niveau, TypeEvaluation)
 
 TITRE = "Gestion des Notes d'Étudiants"
-BLEU, BLEU_FONCE, FOND, GRIS = "#0284C7", "#0C4A6E", "#F8FAFC", "#64748B"
+BLEU, BLEU_FONCE, FOND, GRIS = "#0379B6", "#074667", "#F8FAFC", "#64748B"   # couleurs du logo
 VERT, ORANGE, ROUGE, BLANC, BORD = "#16A34A", "#D97706", "#DC2626", "#FFFFFF", "#E2E8F0"
 FAMILLE = "TkDefaultFont"     # remplacée au démarrage par la meilleure police disponible
 ECHELLE = 1.0                 # facteur d'agrandissement de l'écran (HiDPI), calculé au démarrage
@@ -207,12 +207,16 @@ class FenetreConnexion(tk.Toplevel):
         e = ECHELLE
         conteneur = tk.Frame(self, bg=CREME, padx=int(36 * e), pady=int(28 * e))
         conteneur.pack()
-        # emblème (version fixe de celui de l'écran de démarrage)
-        taille = int(96 * e)
-        cv = tk.Canvas(conteneur, width=taille, height=taille, bg=CREME, highlightthickness=0)
-        cv.pack()
-        dessinerEmbleme(cv, taille / 2, taille / 2, taille * 0.40, 1.0, fond=CREME)
-        tk.Label(conteneur, text=TITRE, bg=CREME, fg=NUIT, font=police(18, True)).pack(pady=(8, 0))
+        # logo de l'application (emblème dessiné en secours si l'image manque)
+        self.logo = chargerImage("icone_128.png" if e >= 1.4 else "icone_96.png")
+        if self.logo:
+            tk.Label(conteneur, image=self.logo, bg=CREME).pack()
+        else:
+            taille = int(96 * e)
+            cv = tk.Canvas(conteneur, width=taille, height=taille, bg=CREME, highlightthickness=0)
+            cv.pack()
+            dessinerEmbleme(cv, taille / 2, taille / 2, taille * 0.40, 1.0, fond=CREME)
+        tk.Label(conteneur, text=TITRE, bg=CREME, fg=LOGO_NUIT, font=police(18, True)).pack(pady=(10, 0))
         tk.Label(conteneur, text="Espace administrateur", bg=CREME, fg=TEXTE_DOUX, font=police(11)).pack(
             pady=(2, int(18 * e)))
         # carte blanche
@@ -230,8 +234,8 @@ class FenetreConnexion(tk.Toplevel):
                        highlightthickness=0, font=police(9)).pack(side="left")
         self.msg = tk.Label(carte, text="", bg=BLANC, fg=ROUGE, font=police(10))
         self.msg.pack(fill="x", pady=(8, 0))
-        bouton = tk.Button(carte, text="Se connecter   →", command=self._valider, bg=TERRE, fg=BLANC,
-                           activebackground="#9A4523", activeforeground=BLANC, relief="flat", bd=0,
+        bouton = tk.Button(carte, text="Se connecter   →", command=self._valider, bg=LOGO_NUIT, fg=BLANC,
+                           activebackground=LOGO_BLEU, activeforeground=BLANC, relief="flat", bd=0,
                            font=police(12, True), cursor="hand2", pady=int(10 * e))
         bouton.pack(fill="x", pady=(8, 0))
         # encart d'aide, dans l'esprit des encarts « informatifs » (fond vert sauge)
@@ -262,8 +266,8 @@ class FenetreConnexion(tk.Toplevel):
     def _champ(self, parent, libelle: str, var: tk.StringVar, secret: bool = False) -> tk.Entry:
         tk.Label(parent, text=libelle, bg=BLANC, fg=TEXTE_DOUX, font=police(9, True)).pack(anchor="w")
         champ = tk.Entry(parent, textvariable=var, show="•" if secret else "", width=30, font=police(12),
-                         bg=BLANC, fg=NUIT, insertbackground=NUIT, relief="flat", highlightthickness=1,
-                         highlightbackground=BORDURE, highlightcolor=TERRE)
+                         bg=BLANC, fg=LOGO_NUIT, insertbackground=LOGO_NUIT, relief="flat", highlightthickness=1,
+                         highlightbackground=BORDURE, highlightcolor=LOGO_BLEU)
         champ.pack(fill="x", ipady=int(7 * ECHELLE), pady=(4, 12))
         return champ
 
@@ -309,6 +313,9 @@ class InterfaceGraphique:
         w, h = min(int(sw * 0.9), 1600), min(int(sh * 0.88), 1000)
         self.fenetre.geometry(f"{w}x{h}+{(sw - w) // 2}+{(sh - h) // 3}")
         self.fenetre.minsize(1000, 640)
+        self._icones = [i for i in (chargerImage("icone_64.png"), chargerImage("icone_32.png")) if i]
+        if self._icones:
+            self.fenetre.iconphoto(True, *self._icones)    # icône dans la barre des tâches
 
     # ------------------------------------------------------------------ apparence
     def _styles(self):
@@ -392,7 +399,11 @@ class InterfaceGraphique:
         bandeau.pack(fill="x")
         gauche = tk.Frame(bandeau, bg=BLEU_FONCE)
         gauche.pack(side="left")
-        tk.Label(gauche, text="GN", bg=BLEU, fg=BLANC, font=police(14, True), width=3, pady=4).pack(side="left")
+        self.logoBandeau = chargerImage("icone_64.png" if ECHELLE >= 1.4 else "icone_48.png")
+        if self.logoBandeau:
+            tk.Label(gauche, image=self.logoBandeau, bg=BLEU_FONCE).pack(side="left")
+        else:
+            tk.Label(gauche, text="GN", bg=BLEU, fg=BLANC, font=police(14, True), width=3, pady=4).pack(side="left")
         textes = tk.Frame(gauche, bg=BLEU_FONCE, padx=12)
         textes.pack(side="left")
         tk.Label(textes, text=TITRE, bg=BLEU_FONCE, fg=BLANC, font=police(16, True)).pack(anchor="w")
