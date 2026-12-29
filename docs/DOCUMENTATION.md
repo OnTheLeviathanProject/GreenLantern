@@ -133,7 +133,11 @@ Les autres erreurs (matricule déjà inscrit, donnée incorrecte, étudiant intr
 
 ![Étudiants](captures/02_etudiants.png)
 
-Inscription d'un étudiant (matricule, nom, prénom, date de naissance, département, niveau, groupe), changement de groupe et suppression (avec ses notes).
+Le formulaire d'inscription est organisé en deux étapes numérotées :
+1. **Identité** : matricule, nom, prénom, date de naissance, sur quatre colonnes de même largeur, chaque libellé au-dessus de son champ et une aide en dessous (format attendu, exemple). Le lien **Proposer** remplit le prochain matricule libre du niveau choisi (par exemple INL1009).
+2. **Affectation** : département, niveau et groupe ; une phrase résume l'inscription (« Sera inscrit en Licence 1 · Informatique · groupe G1 »).
+
+Boutons **Effacer** et **Inscrire l'étudiant** (ou Entrée). Avant l'inscription, chaque champ est vérifié : un champ incorrect passe en rouge et son aide est remplacée par la correction attendue (matricule déjà utilisé et par qui, date impossible comme le 31/02, champ vide…). Une fois l'étudiant inscrit, le formulaire se vide et sa ligne est sélectionnée dans la liste. La liste permet aussi de changer un étudiant de groupe ou de le supprimer (avec ses notes).
 
 ### 4.5 Onglet « Coefficients »
 
