@@ -1,0 +1,165 @@
+# Documentation – Application de Gestion des Notes d'Étudiants
+
+Projet de Programmation Orientée Objet et Python – IFOAD
+Proposition de solution présentée par **NANGA Bénéwindé Parfait Donald**
+
+---
+
+## 1. Objectif
+
+L'application permet aux administrateurs d'un institut ou d'une université de stocker et de traiter les notes des étudiants : saisie des notes par matière, département et niveau, calcul des moyennes avec des coefficients configurables, et recherche rapide des résultats.
+
+## 2. Architecture
+
+Le code suit le diagramme de classes validé (`docs/Diagramme_de_classes.drawio`). Il est organisé en deux couches :
+
+| Couche | Paquet | Rôle |
+|---|---|---|
+| Présentation | `interface/` | Fenêtres Tkinter. Elle lit les saisies, appelle les classes métier et affiche les résultats. Elle ne fait aucun calcul. |
+| Métier | `modele/` | Les classes du domaine. **Chaque classe porte ses propres responsabilités** : pas de classe « gestionnaire » unique. |
+
+Le paquet `donnees/` construit un jeu d'essai, et `tests/` vérifie la couche métier.
+
+### 2.1 Correspondance diagramme ↔ code
+
+| Classe UML | Fichier | Responsabilités principales |
+|---|---|---|
+| Personne {abstract} | `modele/personne.py` | nom, prénom ; `getNomComplet()`. Ne peut pas être instanciée. |
+| Etudiant | `modele/etudiant.py` | `consulterNotes()`, `calculerMoyenneMatiere()`, `calculerMoyenneGenerale()` |
+| Administrateur | `modele/administrateur.py` | `seConnecter()` (mot de passe haché SHA-256), `saisirNote()`, `modifierNote()`, `supprimerNote()` |
+| Etablissement | `modele/etablissement.py` | CRUD des étudiants, `rechercherParMatricule()`, `rechercherParNom()` |
+| Departement | `modele/departement.py` | `ajouterNiveau()`, `getResultats()` |
+| Niveau | `modele/niveau.py` | `ajouterMatiere()`, `ajouterGroupe()`, `rechercherEtudiants()`, `classerEtudiants()` |
+| Groupe | `modele/groupe.py` | `ajouterEtudiant()`, `retirerEtudiant()`, `calculerMoyenneGroupe()` |
+| Matiere | `modele/matiere.py` | `ajouterEvaluation()`, `calculerMoyenne()`, `getResultats()` |
+| Ponderation | `modele/ponderation.py` | `setCoefficient()`, `getCoefficient()` (contrôle, TP, examen) |
+| Evaluation | `modele/evaluation.py` | `ajouterNote()` (une note par étudiant), `calculerMoyenne()` |
+| Note | `modele/note.py` | `estValide()`, `modifier()` (validation de la valeur) |
+| TypeEvaluation «enumeration» | `modele/type_evaluation.py` | CONTROLE, TP, EXAMEN |
+| InterfaceGraphique «Tkinter» | `interface/interface_graphique.py` | `lancer()`, `afficherSaisieNotes()`, `afficherMoyennes()`, `afficherRecherche()`, `afficherMessage()` |
+
+### 2.2 Comment les associations deviennent du code
+
+Dans le diagramme, les associations sont portées par les liens et ne sont pas répétées en attribut. Dans le code, chaque lien devient une **collection Python** ou une **référence privée** du côté qui en a besoin :
+
+| Lien UML | Réalisation Python |
+|---|---|
+| Etablissement ◆ Departement (comprend) | `Etablissement._departements : list` |
+| Etablissement ◇ Etudiant (inscrit) | `Etablissement._etudiants : dict` indexé par matricule (équivalent d'une HashMap : recherche immédiate) |
+| Departement ◆ Niveau (propose) | `Departement._niveaux : list` |
+| Niveau ◆ Matiere (enseigne) / Niveau ◆ Groupe (est réparti en) | `Niveau._matieres`, `Niveau._groupes` |
+| Groupe ◇ Etudiant (regroupe) | `Groupe._etudiants` et, dans l'autre sens, `Etudiant._groupe` |
+| Matiere ◆ Ponderation / Matiere ◆ Evaluation | `Matiere._ponderation`, `Matiere._evaluations` |
+| Evaluation ◆ Note (contient) | `Evaluation._notes` ; la note garde `_evaluation` |
+| Etudiant — Note (obtient) | `Etudiant._notes` ; la note garde `_etudiant` |
+| Administrateur — Note (saisit) | `Note._administrateur` |
+| Personne ◁ Etudiant, Administrateur | héritage Python (`class Etudiant(Personne)`) |
+
+Les compositions se voient aussi dans le comportement : supprimer un étudiant efface ses notes, et une note ne peut être créée que par `Evaluation.ajouterNote()`.
+
+### 2.3 Principes de programmation orientée objet appliqués
+
+- **Encapsulation** : tous les attributs sont privés (préfixe `_`). Ils sont lus par des propriétés et modifiés seulement par des méthodes qui les contrôlent.
+- **Héritage et abstraction** : `Personne` est une classe abstraite (`ABC`) dont héritent `Etudiant` et `Administrateur`.
+- **Répartition des responsabilités** : chaque calcul est fait par la classe qui possède les données (la matière calcule sa moyenne, le groupe la sienne, etc.).
+- **Exceptions métier** : `NoteInvalideErreur`, `DonneeInvalideErreur`, `DoublonErreur`, `IntrouvableErreur`, toutes dérivées de `GestionNotesErreur`. L'interface les attrape et affiche un message clair.
+
+## 3. Règles de gestion
+
+### 3.1 Validation des saisies
+
+| Donnée | Règle |
+|---|---|
+| Note | Nombre (virgule ou point accepté) compris entre 0 et la note maximale de l'évaluation (20 par défaut). Une seule note par étudiant et par évaluation. |
+| Matricule | 3 à 15 caractères (lettres, chiffres, tiret), unique dans l'établissement |
+| Nom, prénom | obligatoires (le nom est mis en majuscules) |
+| Date | format `JJ/MM/AAAA` ; une date de naissance doit être passée |
+| Coefficient | nombre positif ou nul |
+| Mot de passe | au moins 4 caractères, stocké haché (SHA-256) |
+
+### 3.2 Calcul des moyennes
+
+**Moyenne d'un étudiant dans une matière** (`Matiere.calculerMoyenne`) :
+
+1. pour chaque type d'évaluation (contrôle, TP, examen), on fait la moyenne des notes de ce type, ramenées sur 20 ;
+2. on fait la moyenne de ces trois moyennes, pondérée par les coefficients de la matière.
+
+> Exemple : contrôle 10, TP 14, examen 12, coefficients 1 / 1 / 2 → (10×1 + 14×1 + 12×2) / 4 = **12,00**
+
+Un type sans note, ou de coefficient 0, n'entre pas dans le calcul.
+
+**Moyenne générale** (`Etudiant.calculerMoyenneGenerale`) : moyenne des moyennes de matières, pondérée par les crédits de chaque matière.
+
+**Moyenne d'un groupe** (`Groupe.calculerMoyenneGroupe`) : moyenne des moyennes des étudiants notés du groupe dans la matière.
+
+**Appréciation affichée** : Très bien (≥ 16), Bien (≥ 14), Assez bien (≥ 12), Passable (≥ 10), Insuffisant (< 10, affiché en rouge).
+
+## 4. Guide d'utilisation
+
+### 4.1 Connexion
+
+Au lancement, une fenêtre demande l'identifiant et le mot de passe (démo : `admin` / `admin123`).
+
+### 4.2 Onglet « Tableau de bord »
+
+![Tableau de bord](captures/00_tableau_de_bord.png)
+
+Vue d'ensemble recalculée à chaque ouverture de l'onglet :
+- six indicateurs : étudiants, structure (départements et niveaux), matières, notes saisies, moyenne générale de l'établissement, taux de réussite ;
+- un histogramme de la moyenne de chaque matière (vert ≥ 14, bleu ≥ 12, orange ≥ 10, rouge < 10, ligne rouge à 10) ;
+- les 5 meilleurs étudiants et la liste des étudiants à suivre (moyenne générale < 10, ou au moins une matière sous 10).
+
+Le bouton **Déconnexion**, en haut à droite, ramène à la fenêtre de connexion.
+
+### 4.3 Onglet « Saisie des notes »
+
+![Saisie des notes](captures/01_saisie_notes.png)
+
+1. Choisissez le département, le niveau, la matière, puis l'évaluation. Le bouton **+ Nouvelle évaluation** crée un contrôle, un TP ou un examen (libellé, date, note maximale).
+2. Cliquez sur un étudiant, tapez la note, puis **Enregistrer** (ou la touche Entrée). La sélection passe à l'étudiant suivant pour enchaîner les saisies.
+3. Si l'étudiant a déjà une note, **Enregistrer** la modifie. **Supprimer la note** l'efface après confirmation.
+
+### 4.4 Onglet « Étudiants » (CRUD)
+
+![Étudiants](captures/02_etudiants.png)
+
+Inscription d'un étudiant (matricule, nom, prénom, date de naissance, département, niveau, groupe), changement de groupe et suppression (avec ses notes).
+
+### 4.5 Onglet « Coefficients »
+
+![Coefficients](captures/03_coefficients.png)
+
+Pour chaque matière, réglez les coefficients du contrôle, du TP et de l'examen. Les moyennes sont recalculées immédiatement.
+
+### 4.6 Onglet « Moyennes »
+
+![Moyennes](captures/04_moyennes.png)
+
+Choisissez un niveau. Avec « (toutes – moyenne générale) », vous obtenez le classement général du niveau. Avec une matière, vous obtenez le classement dans cette matière et la moyenne de chaque groupe. Le bouton **Exporter en CSV** enregistre le tableau (ouvrable dans Excel ou LibreOffice).
+
+**Astuce valable pour tous les tableaux** : cliquez sur un en-tête de colonne pour trier (un second clic inverse l'ordre).
+
+### 4.7 Onglet « Recherche »
+
+![Recherche](captures/05_recherche.png)
+
+- **Partie haute** : recherche d'étudiants par nom (même partiel), par matricule ou par niveau. Cliquez sur un étudiant pour voir le détail de ses notes et ses moyennes par matière.
+- **Partie basse** : résultats d'un groupe dans une matière, de tous les étudiants d'une matière, ou moyennes générales de tout un département, avec export CSV.
+
+### 4.8 Ergonomie
+
+L'interface s'adapte à l'écran : police choisie parmi celles installées, hauteur des lignes et largeur des colonnes ajustées aux écrans haute résolution, fenêtre dimensionnée selon l'écran. Les moyennes inférieures à 10 sont en rouge, celles d'au moins 14 en vert. La barre d'état, en bas, confirme chaque action (✔) ou explique l'erreur (✖).
+
+## 5. Tests
+
+`tests/test_modele.py` contient 10 tests unitaires : classe abstraite, connexion, validation des notes, doublons, calcul pondéré, modification et suppression, recherches, résultats par groupe et par département, suppression en cascade, données invalides, jeu d'essai.
+
+```bash
+python -m unittest discover -s tests -t .
+```
+
+## 6. Limites et améliorations possibles
+
+- Les données ne sont pas persistantes : elles sont gardées en mémoire, comme le permet le sujet. Une sauvegarde en JSON ou en base SQLite pourrait être ajoutée sans modifier les classes métier.
+- Pas d'impression de relevés de notes individuels en PDF (l'export CSV existe).
+- Gestion des comptes administrateurs limitée aux comptes du jeu d'essai.

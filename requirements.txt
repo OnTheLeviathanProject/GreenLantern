@@ -1,0 +1,2 @@
+# Aucune dépendance externe : l'application n'utilise que la bibliothèque standard de Python
+# (tkinter, datetime, enum, abc, hashlib, random, unittest).
