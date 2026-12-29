@@ -74,7 +74,7 @@ GestionNotes/
 │   └── exceptions.py            erreurs de l'application
 ├── interface/
 │   ├── ecran_demarrage.py       écran de démarrage animé
-│   ├── polices.py               chargement des polices embarquées (Montserrat, Inter)
+│   ├── polices.py               polices embarquées (Plus Jakarta Sans, Inter, JetBrains Mono)
 │   ├── ressources/              logo (PNG, plusieurs tailles) et polices (TTF, licence OFL)
 │   └── interface_graphique.py   InterfaceGraphique (Tkinter)
 ├── donnees/
