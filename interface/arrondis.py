@@ -59,6 +59,7 @@ def installer(style: ttk.Style, echelle: float, couleurs: dict[str, str]) -> boo
         element("Arrondi.bouton", "bouton", ("pressed", "bouton_presse"), ("active", "bouton_actif"))
         element("Arrondi.accent", "accent", ("pressed", "accent_presse"), ("active", "accent_actif"))
         element("Arrondi.bandeau", "bandeau", ("active", "bandeau_actif"))
+        element("Arrondi.danger", "danger", ("pressed", "danger_presse"), ("active", "danger_actif"))
         style.element_create("Arrondi.chevron", "image", _img("chevron", double), sticky="")
     except (tk.TclError, OSError):
         return False
@@ -91,10 +92,11 @@ def installer(style: ttk.Style, echelle: float, couleurs: dict[str, str]) -> boo
     # boutons
     contenu = [("Button.padding", {"sticky": "nsew", "children": [("Button.label", {"sticky": "nsew"})]})]
     for nom, elem, bg in (("TButton", "Arrondi.bouton", fond), ("Accent.TButton", "Arrondi.accent", fond),
-                          ("Bandeau.TButton", "Arrondi.bandeau", bandeau)):
+                          ("Bandeau.TButton", "Arrondi.bandeau", bandeau), ("Danger.TButton", "Arrondi.danger", fond)):
         style.layout(nom, [(elem, {"sticky": "nsew", "children": contenu})])
         style.configure(nom, background=bg, borderwidth=0, relief="flat")
     style.map("TButton", background=[("active", fond)])
     style.map("Accent.TButton", background=[("active", fond)])
     style.map("Bandeau.TButton", background=[("active", bandeau)])
+    style.map("Danger.TButton", background=[("active", fond)])
     return True
