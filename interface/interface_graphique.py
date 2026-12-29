@@ -14,8 +14,9 @@ from tkinter import filedialog, messagebox, ttk
 from interface.polices import POLICE_MONO, POLICE_TEXTE, POLICE_TITRE, enregistrerPolices
 from interface.ecran_demarrage import (BORDURE, CREME, LOGO_BLEU, LOGO_NUIT, SAUGE, SAUGE_CLAIR, TEXTE_DOUX,
                                       EcranDemarrage, chargerImage, dessinerEmbleme)
-from modele import (Administrateur, Departement, Etablissement, Etudiant, Evaluation, GestionNotesErreur,
-                    Matiere, Niveau, TypeEvaluation)
+from modele import (Administrateur, Departement, DonneeInvalideErreur, DoublonErreur, Etablissement, Etudiant,
+                    Evaluation, GestionNotesErreur, IntrouvableErreur, Matiere, Niveau, NoteInvalideErreur,
+                    TypeEvaluation)
 
 TITRE = "Gestion des Notes d'Étudiants"
 BLEU, BLEU_FONCE, FOND, GRIS = "#0A73B8", "#0B4A6F", "#F3F5F8", "#5B6675"   # bleus du logo, fond gris clair
@@ -422,6 +423,71 @@ class FenetreConnexion(tk.Toplevel):
         self.destroy()
 
 
+class DialogueErreur(tk.Toplevel):
+    """Boîte d'erreur sobre : ce qui s'est passé, puis quoi faire. Entrée ou Échap pour fermer."""
+
+    def __init__(self, parent: tk.Misc, titre: str, message: str, conseil: str | None = None):
+        super().__init__(parent)
+        self.withdraw()
+        self.title(titre)
+        self.configure(bg=BLANC)
+        self.resizable(False, False)
+        self.transient(parent)
+        e = ECHELLE
+        cadre = tk.Frame(self, bg=BLANC, highlightthickness=1, highlightbackground=BORD, highlightcolor=BORD)
+        cadre.pack(fill="both", expand=True)
+        tk.Frame(cadre, bg=ROUGE, width=max(4, int(4 * e))).pack(side="left", fill="y")
+        corps = tk.Frame(cadre, bg=BLANC, padx=int(22 * e), pady=int(18 * e))
+        corps.pack(side="left", fill="both", expand=True)
+        tete = tk.Frame(corps, bg=BLANC)
+        tete.pack(anchor="w")
+        d = int(28 * e)
+        pastille = tk.Canvas(tete, width=d, height=d, bg=BLANC, highlightthickness=0)
+        pastille.create_oval(1, 1, d - 1, d - 1, fill="#FEE4E2", outline="")
+        pastille.create_text(d / 2, d / 2, text="!", fill=ROUGE, font=police(15, True, titre=True))
+        pastille.pack(side="left")
+        tk.Label(tete, text=titre, bg=BLANC, fg=ENCRE, font=police(16, True, titre=True)).pack(
+            side="left", padx=(int(10 * e), 0))
+        largeur = int(400 * e)
+        tk.Label(corps, text=message, bg=BLANC, fg=ENCRE, font=police(13), wraplength=largeur,
+                 justify="left").pack(anchor="w", pady=(int(12 * e), 0))
+        if conseil:
+            aide = tk.Frame(corps, bg=FOND, padx=int(12 * e), pady=int(9 * e))
+            aide.pack(fill="x", pady=(int(14 * e), 0))
+            tk.Label(aide, text="Que faire ?", bg=FOND, fg=BLEU_FONCE, font=police(12, True)).pack(anchor="w")
+            tk.Label(aide, text=conseil, bg=FOND, fg=ENCRE, font=police(12), wraplength=largeur - int(24 * e),
+                     justify="left").pack(anchor="w", pady=(int(2 * e), 0))
+        bouton = tk.Button(corps, text="Compris", command=self.destroy, bg=BLEU_FONCE, fg=BLANC,
+                           activebackground=BLEU, activeforeground=BLANC, relief="flat", bd=0,
+                           font=police(13, True), cursor="hand2", padx=int(18 * e), pady=int(6 * e))
+        bouton.pack(anchor="e", pady=(int(18 * e), 0))
+        self.bind("<Return>", lambda _e: self.destroy())
+        self.bind("<Escape>", lambda _e: self.destroy())
+        self.update_idletasks()
+        px, py = parent.winfo_rootx(), parent.winfo_rooty()
+        pw, ph = parent.winfo_width(), parent.winfo_height()
+        w, h = self.winfo_reqwidth(), self.winfo_reqheight()
+        self.geometry(f"+{px + max(0, (pw - w) // 2)}+{py + max(0, (ph - h) // 3)}")
+        self.deiconify()
+        self.lift()
+        bouton.focus_set()
+        try:
+            self.grab_set()
+        except tk.TclError:
+            pass
+
+
+EXPLICATIONS = {
+    NoteInvalideErreur: ("Note non valide",
+                         "Saisissez un nombre compris entre 0 et la note maximale de l'évaluation, avec une "
+                         "virgule ou un point (par exemple 12,5)."),
+    DoublonErreur: ("Déjà enregistré", "Sélectionnez l'élément existant pour le modifier, au lieu d'en créer un "
+                                       "nouveau."),
+    DonneeInvalideErreur: ("Donnée incorrecte", "Corrigez la valeur indiquée, puis recommencez."),
+    IntrouvableErreur: ("Introuvable", "Vérifiez l'orthographe ou le matricule, puis relancez la recherche."),
+}
+
+
 # =============================================================================== fenêtre principale
 class InterfaceGraphique:
     """Fenêtre principale à onglets (diagramme : InterfaceGraphique «Tkinter» —pilote→ Etablissement)."""
@@ -496,6 +562,9 @@ class InterfaceGraphique:
         st.map("TCombobox", fieldbackground=[("readonly", BLANC)], selectbackground=[("readonly", BLANC)],
                selectforeground=[("readonly", ENCRE)])
         st.configure("TEntry", padding=(8, 6), fieldbackground=BLANC, bordercolor=BORD)
+        st.configure("Erreur.TEntry", padding=(8, 6), fieldbackground="#FEF3F2", bordercolor=ROUGE,
+                     lightcolor=ROUGE, darkcolor=ROUGE)
+        st.configure("Erreur.TLabel", foreground=ROUGE, font=police(12))
         st.configure("TSpinbox", padding=(8, 4), fieldbackground=BLANC, arrowcolor=ENCRE, bordercolor=BORD)
         st.configure("Vertical.TScrollbar", background=BLANC, troughcolor=BLANC, bordercolor=BLANC, arrowcolor=GRIS,
                      lightcolor=BLANC, darkcolor=BLANC)
@@ -530,11 +599,12 @@ class InterfaceGraphique:
     def afficherRecherche(self) -> None:
         self.onglets.select(self.ongRecherche)
 
-    def afficherMessage(self, texte: str, erreur: bool = False) -> None:
-        """Affiche un message dans la barre d'état (et une boîte de dialogue en cas d'erreur)."""
+    def afficherMessage(self, texte: str, erreur: bool = False, titre: str | None = None,
+                        conseil: str | None = None) -> None:
+        """Affiche un message dans la barre d'état ; une erreur ouvre aussi une boîte qui dit quoi faire."""
         self.etat.config(text=texte, fg=ROUGE if erreur else VERT)
         if erreur:
-            messagebox.showerror(TITRE, texte, parent=self.fenetre)
+            DialogueErreur(self.fenetre, titre or "Action impossible", texte, conseil)
 
     # ------------------------------------------------------------------ construction
     def _construire(self):
@@ -753,7 +823,9 @@ class InterfaceGraphique:
         try:
             action()
         except GestionNotesErreur as err:
-            self.afficherMessage(str(err), erreur=True)
+            titre, conseil = next((v for k, v in EXPLICATIONS.items() if isinstance(err, k)),
+                                  ("Action impossible", None))
+            self.afficherMessage(str(err), erreur=True, titre=titre, conseil=conseil)
             return False
         if succes:
             self.afficherMessage(succes)
@@ -801,9 +873,12 @@ class InterfaceGraphique:
         self.lblEtuSaisie.pack(anchor="w", pady=(0, int(10 * e)))
         ttk.Label(form, text="Note", style="Champ.TLabel").pack(anchor="w")
         self.varNote = tk.StringVar()
-        eNote = ttk.Entry(form, textvariable=self.varNote, width=12, font=police(13))
-        eNote.pack(fill="x", pady=(int(4 * e), int(10 * e)))
+        self.eNote = eNote = ttk.Entry(form, textvariable=self.varNote, width=12, font=police(13))
+        eNote.pack(fill="x", pady=(int(4 * e), 0))
         eNote.bind("<Return>", lambda _e: self._enregistrerNote())
+        self.lblErreurNote = ttk.Label(form, text="", style="Erreur.TLabel", wraplength=int(270 * e), justify="left")
+        self.lblErreurNote.pack(anchor="w", fill="x", pady=(int(4 * e), int(10 * e)))
+        self.varNote.trace_add("write", lambda *_a: self._effacerErreurNote())
         ttk.Button(form, text="Enregistrer", style="Accent.TButton",
                    command=self._enregistrerNote).pack(fill="x", pady=2)
         ttk.Button(form, text="Supprimer la note", command=self._supprimerNote).pack(fill="x", pady=2)
@@ -851,14 +926,45 @@ class InterfaceGraphique:
         self.lblEtuSaisie.config(text=f"{e.getNomComplet()}  ·  {e.matricule}", style="TLabel")
         n = ev.noteDe(e) if ev else None
         self.varNote.set(f"{n.valeur:g}" if n else "")
+        self._effacerErreurNote()
+
+    def _erreurNote(self, message: str):
+        """Signale le problème sous le champ (bordure rouge), sans fenêtre à fermer, et garde le curseur."""
+        self.eNote.configure(style="Erreur.TEntry")
+        self.lblErreurNote.config(text=message)
+        self.etat.config(text=message, fg=ROUGE)
+        self.eNote.focus_set()
+        self.eNote.select_range(0, "end")
+        self.fenetre.bell()
+
+    def _effacerErreurNote(self):
+        if hasattr(self, "lblErreurNote") and self.lblErreurNote.cget("text"):
+            self.eNote.configure(style="TEntry")
+            self.lblErreurNote.config(text="")
 
     def _enregistrerNote(self):
         mat, ev = self.tabNotes.selection(), self._evaluation()
-        if not ev or not mat:
-            self.afficherMessage("Choisissez une évaluation puis un étudiant.", erreur=True)
+        if not ev:
+            self._erreurNote("Choisissez d'abord une évaluation dans la liste du haut.")
+            return
+        if not mat:
+            self._erreurNote("Cliquez d'abord sur un étudiant dans le tableau.")
             return
         e = self._etablissement.rechercherParMatricule(mat)
-        valeur = self.varNote.get().strip().replace(",", ".")
+        texte = self.varNote.get().strip()
+        valeur = texte.replace(",", ".")
+        if not texte:
+            self._erreurNote(f"Saisissez une note entre 0 et {ev.noteMax:g}.")
+            return
+        try:
+            nombre = float(valeur)
+        except ValueError:
+            self._erreurNote(f"« {texte} » n'est pas une note. Saisissez un nombre entre 0 et {ev.noteMax:g}, "
+                             "par exemple 12,5.")
+            return
+        if not 0 <= nombre <= ev.noteMax:
+            self._erreurNote(f"{texte} est hors limites : la note doit être comprise entre 0 et {ev.noteMax:g}.")
+            return
         n = ev.noteDe(e)
         if n:
             ok = self._tenter(lambda: self._admin.modifierNote(n, valeur), f"Note de {e.getNomComplet()} modifiée.")
