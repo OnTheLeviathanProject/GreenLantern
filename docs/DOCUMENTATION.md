@@ -125,6 +125,9 @@ Le lien **Déconnexion**, en haut à droite, ramène à la fenêtre de connexion
 1. Choisissez le département, le niveau, la matière, puis l'évaluation. Le bouton **+ Nouvelle évaluation** crée un contrôle, un TP ou un examen (libellé, date, note maximale).
 2. Cliquez sur un étudiant, tapez la note, puis **Enregistrer** (ou la touche Entrée). La sélection passe à l'étudiant suivant pour enchaîner les saisies.
 3. Si l'étudiant a déjà une note, **Enregistrer** la modifie. **Supprimer la note** l'efface après confirmation.
+4. **Saisie incorrecte** : le champ passe en rouge et un message, juste en dessous, explique le problème et la valeur attendue (par exemple « « Cd » n'est pas une note. Saisissez un nombre entre 0 et 20, par exemple 12,5. »). Aucune fenêtre à fermer : le texte erroné est sélectionné pour être corrigé directement, et le message disparaît dès que l'on tape.
+
+Les autres erreurs (matricule déjà inscrit, donnée incorrecte, étudiant introuvable…) s'affichent dans une boîte au style de l'application, qui dit **ce qui s'est passé** puis **que faire** ; Entrée ou Échap la ferme.
 
 ### 4.4 Onglet « Étudiants » (CRUD)
 
