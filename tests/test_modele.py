@@ -92,6 +92,16 @@ class TestModele(unittest.TestCase):
         with self.assertRaises(DonneeInvalideErreur):
             Ponderation(-1, 1, 1)
 
+    def test_age_plausible(self):
+        aujourd_hui = date.today()
+        with self.assertRaises(DonneeInvalideErreur):
+            Etudiant("ABC123", "A", "B", date(aujourd_hui.year - 6, 1, 1))      # 6 ans : refusé
+        with self.assertRaises(DonneeInvalideErreur):
+            Etudiant("ABC124", "A", "B", date(aujourd_hui.year - 95, 1, 1))     # 95 ans : refusé
+        Etudiant("ABC125", "A", "B", date(aujourd_hui.year - 20, 1, 1))         # 20 ans : accepté
+        self.assertEqual(Etudiant.calculerAge(date(2004, 3, 14), date(2026, 3, 13)), 21)
+        self.assertEqual(Etudiant.calculerAge(date(2004, 3, 14), date(2026, 3, 14)), 22)
+
     def test_jeu_essai(self):
         etab, admins = creerJeuEssai()
         self.assertEqual(len(etab.getDepartements()), 2)
