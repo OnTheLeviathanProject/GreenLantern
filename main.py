@@ -1,7 +1,4 @@
-"""Point d'entrée de l'application « Gestion des Notes d'Étudiants ».
-
-Lancer :  python main.py   (ou clic droit > Run 'main' dans PyCharm)
-"""
+"""Point d'entrée de l'application. Lancement : python main.py"""
 import sys
 
 from donnees.jeu_essai import creerJeuEssai

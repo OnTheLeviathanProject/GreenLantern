@@ -1,9 +1,4 @@
-"""Écran de démarrage animé (splash screen) et emblème de l'application.
-
-L'emblème est dessiné entièrement en code sur un Canvas Tkinter (aucune image externe) :
-un anneau qui se trace, trois barres de notes qui montent, puis une étincelle qui s'allume
-au sommet de la plus haute barre : la progression de l'étudiant qui « s'éclaire ».
-"""
+"""Écran de démarrage animé et emblème dessiné sur un Canvas."""
 from __future__ import annotations
 
 import math
@@ -14,7 +9,7 @@ import tkinter.font as tkfont
 
 RESSOURCES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ressources")
 
-# palette « crème » (fond chaud, ni blanc pur ni gris)
+# couleurs
 CREME = "#F4F0E8"
 CREME_FONCE = "#EAE2D6"
 BORDURE = "#E3D7C8"
@@ -35,7 +30,7 @@ def chargerImage(nom: str) -> tk.PhotoImage | None:
     except (tk.TclError, OSError):
         return None
 
-DUREE = 1.9              # secondes d'animation (court : l'écran ne doit pas faire attendre)
+DUREE = 1.9              # durée de l'animation (s)
 TENUE = 0.25             # pause finale avant fondu
 FONDU = 0.22
 
@@ -52,20 +47,20 @@ def melange(c1: str, c2: str, t: float) -> str:
 
 
 def sortie(t: float) -> float:
-    """Courbe d'accélération « ease-out cubic » (démarrage vif, arrivée douce)."""
+    """Courbe d'accélération "ease-out cubic" (démarrage vif, arrivée douce)."""
     t = max(0.0, min(1.0, t))
     return 1 - (1 - t) ** 3
 
 
 def rebond(t: float) -> float:
-    """« ease-out back » : léger dépassement puis retour (effet ressort)."""
+    """"ease-out back" : léger dépassement puis retour (effet ressort)."""
     t = max(0.0, min(1.0, t))
     s = 1.70158
     return 1 + (s + 1) * (t - 1) ** 3 + s * (t - 1) ** 2
 
 
 def phase(t: float, debut: float, fin: float) -> float:
-    """Avancement (0→1) d'une étape qui se déroule entre debut et fin (en fraction de l'animation)."""
+    """Avancement (0->1) d'une étape qui se déroule entre debut et fin (en fraction de l'animation)."""
     return max(0.0, min(1.0, (t - debut) / (fin - debut)))
 
 
@@ -73,14 +68,14 @@ def dessinerEmbleme(cv: tk.Canvas, cx: float, cy: float, r: float, t: float = 1.
                     tag: str = "embleme") -> None:
     """Dessine l'emblème à l'instant t (0 = rien, 1 = complet)."""
     cv.delete(tag)
-    # 1. anneau qui se trace (0 → 40 %)
+    # 1. anneau
     a = sortie(phase(t, 0.0, 0.40))
     ep = max(2, r * 0.075)
     cv.create_oval(cx - r, cy - r, cx + r, cy + r, outline=melange(fond, CREME_FONCE, a), width=ep, tags=tag)
     if a > 0:
         cv.create_arc(cx - r, cy - r, cx + r, cy + r, start=90, extent=-359.9 * a, style="arc",
                       outline=TERRE, width=ep, tags=tag)
-    # 2. trois barres qui montent (25 % → 70 %), décalées
+    # 2. barres
     largeur = r * 0.26
     ecart = r * 0.12
     base = cy + r * 0.42
@@ -94,12 +89,12 @@ def dessinerEmbleme(cv: tk.Canvas, cx: float, cy: float, r: float, t: float = 1.
         xa = x0 + i * (largeur + ecart)
         if hh > 1:
             cv.create_rectangle(xa, base - hh, xa + largeur, base, fill=c, width=0, tags=tag)
-            # coin supérieur arrondi (demi-disque)
+            # haut arrondi
             cv.create_oval(xa, base - hh - largeur / 2, xa + largeur, base - hh + largeur / 2, fill=c, width=0,
                            tags=tag)
         if i == 2:
             sommet = (xa + largeur / 2, base - r * h - largeur / 2)
-    # 3. étincelle au sommet de la plus haute barre (65 % → 100 %) + onde lumineuse
+    # 3. étoile au sommet de la dernière barre
     e = phase(t, 0.65, 1.0)
     if e > 0 and sommet:
         sx, sy = sommet[0], sommet[1] - r * 0.16
@@ -110,7 +105,7 @@ def dessinerEmbleme(cv: tk.Canvas, cx: float, cy: float, r: float, t: float = 1.
                            tags=tag)
         k = rebond(e) * r * 0.16
         pts = []
-        for j in range(8):                     # étoile à 4 branches
+        for j in range(8):
             ang = math.pi / 2 + j * math.pi / 4
             rr = k if j % 2 == 0 else k * 0.38
             pts += [sx + rr * math.cos(ang), sy - rr * math.sin(ang)]
@@ -118,9 +113,7 @@ def dessinerEmbleme(cv: tk.Canvas, cx: float, cy: float, r: float, t: float = 1.
 
 
 class EcranDemarrage(tk.Toplevel):
-    """Splash screen sans bordure : logo révélé et entouré d'un anneau qui se trace, étincelle,
-    titre lettre par lettre, barre de chargement. Un clic ou une touche le passe ; il dure ~2 s.
-    """
+    """Écran de démarrage sans bordure (environ 2 s, fermé par un clic ou une touche)."""
 
     ETAPES = ("Chargement des étudiants…", "Calcul des moyennes…", "Préparation de l'interface…", "Prêt")
 
@@ -152,7 +145,7 @@ class EcranDemarrage(tk.Toplevel):
         self._image()
 
     def _alpha(self, a: float) -> None:
-        try:                                   # transparence : dépend du gestionnaire de fenêtres
+        try:                                   # -alpha n'est pas disponible partout
             self.attributes("-alpha", a)
         except tk.TclError:
             pass
@@ -167,22 +160,22 @@ class EcranDemarrage(tk.Toplevel):
         cx, cy = W / 2, H * 0.36
         cote = self.logo.width() if self.logo else 120 * e
         r = cote * 0.74                        # rayon de l'anneau autour du logo
-        # halo doux
+        # halo
         h = sortie(phase(t, 0.0, 0.5))
         for i, c in enumerate((melange(CREME, "#EEE7DB", h), melange(CREME, "#E9E0D1", h))):
             rr = r * (1.45 - 0.22 * i)
             cv.create_oval(cx - rr, cy - rr, cx + rr, cy + rr, fill=c, width=0)
-        # anneau qui se trace autour du logo (0 → 45 %)
+        # anneau
         a = sortie(phase(t, 0.0, 0.45))
         if a > 0:
             cv.create_arc(cx - r, cy - r, cx + r, cy + r, start=90, extent=-359.9 * a, style="arc",
                           outline=LOGO_BLEU, width=max(2, 4 * e))
-            ang = math.radians(90 - 359.9 * a)  # tête lumineuse de l'anneau
+            ang = math.radians(90 - 359.9 * a)  # extrémité de l'arc
             hx, hy = cx + r * math.cos(ang), cy - r * math.sin(ang)
             k = 5 * e * (1 - phase(t, 0.42, 0.5))
             if k > 0.5:
                 cv.create_oval(hx - k, hy - k, hx + k, hy + k, fill=LOGO_CLAIR, width=0)
-        # logo : montée + révélation de haut en bas (15 % → 60 %)
+        # logo
         p = sortie(phase(t, 0.15, 0.60))
         if p > 0:
             dy = 18 * e * (1 - p)
@@ -191,10 +184,10 @@ class EcranDemarrage(tk.Toplevel):
             else:
                 dessinerEmbleme(cv, cx, cy + dy, cote / 2, 1.0, fond=CREME)
             haut = cy + dy - cote / 2 + cote * p
-            if p < 1:                          # cache qui se retire
+            if p < 1:                          # masque
                 cv.create_rectangle(cx - cote / 2 - 2, haut, cx + cote / 2 + 2, cy + dy + cote / 2 + 2,
                                     fill=melange(CREME, "#E9E0D1", h), width=0)
-        # étincelle au coin du logo + onde (65 % → 100 %)
+        # étoile
         s_ = phase(t, 0.62, 1.0)
         if s_ > 0:
             sx, sy = cx + cote * 0.46, cy - cote * 0.46
@@ -210,7 +203,7 @@ class EcranDemarrage(tk.Toplevel):
                 rr = k if j % 2 == 0 else k * 0.36
                 pts += [sx + rr * math.cos(ang), sy - rr * math.sin(ang)]
             cv.create_polygon(pts, fill=melange(CREME, "#E9A23B", s_), outline="")
-        # titre lettre par lettre (40 % → 85 %), comme le logo : majuscules bleu nuit
+        # titre affiché lettre par lettre
         y = cy + r + 34 * e
         total = self.fTitre.measure(self.titre)
         x = W / 2 - total / 2
@@ -238,7 +231,7 @@ class EcranDemarrage(tk.Toplevel):
         else:
             self.fermer()
             return
-        self.after(16, self._image)            # ~60 images par seconde
+        self.after(16, self._image)            # environ 60 images/s
 
     def fermer(self) -> None:
         if not self._ferme:

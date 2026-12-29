@@ -12,7 +12,7 @@ if TYPE_CHECKING:
 
 
 class Departement:
-    """Département de l'établissement. Composition Departement ◆ Niveau (« propose »)."""
+    """Département de l'établissement. Composition Departement Niveau ("propose")."""
 
     def __init__(self, code: str, nom: str) -> None:
         code, nom = (code or "").strip().upper(), (nom or "").strip()
@@ -47,10 +47,7 @@ class Departement:
         return [m for n in self._niveaux for m in n.getMatieres()]
 
     def getResultats(self, m: "Matiere | None" = None) -> dict[str, float]:
-        """{matricule: moyenne} des étudiants notés du département.
-
-        Avec une matière : moyenne dans cette matière ; sans matière : moyenne générale.
-        """
+        """Moyennes des étudiants du département, par matricule (moyenne générale si m est None)."""
         res = {}
         for n in self._niveaux:
             for e in n.rechercherEtudiants():

@@ -15,14 +15,14 @@ if TYPE_CHECKING:
 
 
 class Etudiant(Personne):
-    """Étudiant (hérite de Personne). Associations : « obtient » des notes, « regroupe » (groupe), « inscrit »."""
+    """Étudiant (hérite de Personne). Associations : "obtient" des notes, "regroupe" (groupe), "inscrit"."""
 
     MOTIF_MATRICULE = re.compile(r"^[A-Za-z0-9-]{3,15}$")
-    AGE_MIN, AGE_MAX = 15, 80          # âge plausible pour un étudiant à l'inscription
+    AGE_MIN, AGE_MAX = 15, 80          # âge accepté à l'inscription
 
     @staticmethod
     def calculerAge(naissance: date, jour: date | None = None) -> int:
-        """Âge en années révolues à la date « jour » (aujourd'hui par défaut)."""
+        """Âge en années révolues à la date "jour" (aujourd'hui par défaut)."""
         jour = jour or date.today()
         return jour.year - naissance.year - ((jour.month, jour.day) < (naissance.month, naissance.day))
 
@@ -39,8 +39,8 @@ class Etudiant(Personne):
                                        f"{self.AGE_MIN} et {self.AGE_MAX} ans.")
         self._matricule = matricule
         self._dateNaissance = dateNaissance
-        self._notes: list["Note"] = []        # réalisation de l'association « obtient »
-        self._groupe: "Groupe | None" = None  # réalisation de l'agrégation « regroupe »
+        self._notes: list["Note"] = []
+        self._groupe: "Groupe | None" = None
 
     @property
     def matricule(self) -> str:

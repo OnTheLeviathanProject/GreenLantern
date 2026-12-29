@@ -1,12 +1,9 @@
-"""Polices embarquées : Plus Jakarta Sans (titres, onglets), Inter à chiffres tabulaires (tableaux,
-formulaires) et JetBrains Mono (matricules).
+"""Chargement des polices fournies dans ressources/polices.
 
-Tkinter ne sait pas charger un fichier de police directement. On rend donc les polices du dossier
-ressources/polices visibles par le système AVANT de créer la fenêtre Tk :
-  - Windows : AddFontResourceEx (police privée au programme, rien n'est installé) ;
-  - Linux   : configuration fontconfig temporaire qui ajoute ce dossier (rien n'est copié) ;
-  - macOS   : CoreText (CTFontManagerRegisterFontsForURL), si disponible.
-Si l'enregistrement échoue, l'application garde la meilleure police déjà installée.
+Plus Jakarta Sans (titres), Inter Tabulaire (texte et tableaux), JetBrains Mono (matricules).
+Les polices sont enregistrées avant la création de la fenêtre Tk : AddFontResourceEx sous Windows,
+configuration fontconfig sous Linux, CoreText sous macOS. En cas d'échec, les polices du système
+sont utilisées.
 """
 from __future__ import annotations
 
@@ -16,7 +13,7 @@ import tempfile
 
 DOSSIER = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ressources", "polices")
 POLICE_TITRE = "Plus Jakarta Sans"
-POLICE_TEXTE = "Inter Tabulaire"     # Inter dont les chiffres ont tous la même largeur (colonnes alignées)
+POLICE_TEXTE = "Inter Tabulaire"     # chiffres tabulaires
 POLICE_MONO = "JetBrains Mono"
 
 
@@ -60,7 +57,7 @@ def _macos(fichiers: list[str]) -> None:
     for f in fichiers:
         b = f.encode("utf-8")
         url = cf.CFURLCreateFromFileSystemRepresentation(None, b, len(b), False)
-        ct.CTFontManagerRegisterFontsForURL(url, 1, None)   # 1 = portée « processus »
+        ct.CTFontManagerRegisterFontsForURL(url, 1, None)   # 1 : portée du processus
 
 
 def enregistrerPolices() -> None:
@@ -75,5 +72,5 @@ def enregistrerPolices() -> None:
             _macos(fichiers)
         else:
             _linux(fichiers)
-    except Exception:          # la police n'est qu'un confort : ne jamais empêcher le démarrage
+    except Exception:          # polices du système en cas d'échec
         pass

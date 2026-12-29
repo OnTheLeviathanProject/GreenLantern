@@ -1,14 +1,7 @@
-"""Coins arrondis pour les widgets ttk.
+"""Coins arrondis des widgets ttk à l'aide d'images découpées en 9 parties (ressources/ui).
 
-Tkinter dessine des angles droits. ttk permet cependant de remplacer le fond d'un widget par une image
-découpée en 9 morceaux (les 4 coins restent intacts, les bords et le centre s'étirent) : c'est ce qui
-donne des cartes, des champs, des listes et des boutons arrondis, à toutes les tailles.
-Les images (PNG) sont dans ressources/ui, en taille normale et en @2x pour les écrans haute résolution.
-
-Performance : Tk remplit le centre et les bords en RÉPÉTANT les pixels de l'image. Avec un centre de
-quelques pixels, une grande carte demandait des milliers de copies à chaque affichage (jusqu'à 2 s par
-changement d'onglet). Les images ont donc un grand centre (160 à 512 px), et l'élément déclare une
-petite taille minimale (width/height) pour que ce grand centre n'agrandisse pas les widgets.
+Les images ont un centre large pour limiter le nombre de copies lors de l'étirement ;
+la taille minimale de chaque élément est fixée par width et height.
 """
 from __future__ import annotations
 
@@ -17,7 +10,7 @@ import tkinter as tk
 from tkinter import ttk
 
 DOSSIER = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ressources", "ui")
-RAYONS = {"carte": 10, "champ_recherche": 10}   # rayon en px de maquette ; 8 par défaut
+RAYONS = {"carte": 10, "champ_recherche": 10}   # rayon en px (8 par défaut)
 _images: dict[str, tk.PhotoImage] = {}           # garder une référence, sinon Tk efface les images
 
 
@@ -41,8 +34,7 @@ def installer(style: ttk.Style, echelle: float, couleurs: dict[str, str]) -> boo
             specs = [_img(base, double)]
             for etat, img in etats:
                 specs.append((etat, _img(img, double)))
-            # width/height : taille demandée minimale (sinon le widget prendrait la taille de l'image,
-            # dont le grand centre ne sert qu'à accélérer l'étirement)
+            # taille minimale de l'élément
             mini = 2 * bord(base) + 2
             style.element_create(nom_elem, "image", *specs, border=bord(base), sticky="nsew", width=mini,
                                  height=mini)

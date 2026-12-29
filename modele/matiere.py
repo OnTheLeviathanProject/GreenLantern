@@ -14,10 +14,7 @@ if TYPE_CHECKING:
 
 
 class Matiere:
-    """Matière enseignée dans un niveau.
-
-    Compositions : Matiere ◆ Ponderation (« est pondérée par »), Matiere ◆ Evaluation (« est évaluée par »).
-    """
+    """Matière d'un niveau, avec sa pondération et ses évaluations."""
 
     def __init__(self, code: str, intitule: str, credits: int = 1, ponderation: Ponderation | None = None) -> None:
         code, intitule = (code or "").strip().upper(), (intitule or "").strip()
@@ -69,11 +66,9 @@ class Matiere:
         return any(ev.noteDe(e) is not None for ev in self._evaluations)
 
     def calculerMoyenne(self, e: "Etudiant") -> float:
-        """Moyenne pondérée de l'étudiant dans la matière, sur 20.
+        """Moyenne sur 20 : moyenne par type d'évaluation, puis moyenne pondérée par les coefficients.
 
-        1. pour chaque type (contrôle, TP, examen) : moyenne des notes de ce type ;
-        2. moyenne de ces moyennes, pondérée par les coefficients de la matière.
-        Un type sans note (ou de coefficient nul) n'entre pas dans le calcul. Renvoie 0.0 sans note.
+        Les types sans note ou de coefficient nul sont ignorés. Renvoie 0.0 si l'étudiant n'a pas de note.
         """
         total, somme_coef = 0.0, 0.0
         for t in TypeEvaluation:

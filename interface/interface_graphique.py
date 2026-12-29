@@ -1,8 +1,4 @@
-"""Couche présentation : interface graphique Tkinter.
-
-La classe InterfaceGraphique « pilote » l'Etablissement (association du diagramme). Elle ne fait aucun
-calcul elle-même : elle lit les saisies, appelle les méthodes des classes métier et affiche les résultats.
-"""
+"""Interface graphique Tkinter. Les calculs sont faits par les classes du paquet modele."""
 from __future__ import annotations
 
 import csv
@@ -24,12 +20,12 @@ BLEU, BLEU_FONCE, FOND, GRIS = "#0A73B8", "#0B4A6F", "#F3F5F8", "#5B6675"   # bl
 VERT, ORANGE, ROUGE, BLANC, BORD = "#15803D", "#B45309", "#B42318", "#FFFFFF", "#D9E0E8"
 ENTETE_TABLE = "#E7F0F8"     # fond des en-têtes de tableaux
 ENCRE = "#1F2937"            # texte principal (presque noir, plus doux que le noir pur)
-FAMILLE = "TkDefaultFont"     # police du texte (Inter, embarquée), choisie au démarrage
-FAMILLE_TITRE = "TkDefaultFont"  # titres et onglets (Plus Jakarta Sans, embarquée)
-FAMILLE_MONO = "TkFixedFont"     # matricules (JetBrains Mono, embarquée)
-PIXEL = 1.0                      # pixels écran pour 1 px « de maquette » (écrans haute résolution)
+FAMILLE = "TkDefaultFont"     # police du texte
+FAMILLE_TITRE = "TkDefaultFont"  # police des titres
+FAMILLE_MONO = "TkFixedFont"     # police des matricules
+PIXEL = 1.0                      # facteur d'échelle des tailles en px
 TAILLE_MIN = 12                  # plus petite taille de texte, en px
-ECHELLE = 1.0                 # facteur d'agrandissement de l'écran (HiDPI), calculé au démarrage
+ECHELLE = 1.0                 # facteur d'échelle des marges
 
 
 def police(px: int = 13, gras: bool = False, titre: bool = False, mono: bool = False) -> tuple:
@@ -44,7 +40,7 @@ def couleurMoyenne(moy: float) -> str:
 
 
 def lireDate(texte: str) -> date:
-    """Convertit « JJ/MM/AAAA » en date (lève GestionNotesErreur si le format est faux)."""
+    """Convertit "JJ/MM/AAAA" en date (lève GestionNotesErreur si le format est faux)."""
     try:
         return datetime.strptime(texte.strip(), "%d/%m/%Y").date()
     except ValueError:
@@ -63,13 +59,10 @@ def appreciation(moy: float) -> str:
     return "Insuffisant"
 
 
-# =============================================================================== widgets utilitaires
+# Widgets utilitaires
 class _ArbreDouble:
-    """Deux Treeview collés qui se comportent comme un seul tableau.
-
-    Tkinter n'autorise qu'une police par Treeview : la colonne « Matricule » est donc un Treeview à part,
-    en JetBrains Mono, synchronisé avec le reste (lignes, sélection, défilement, tri).
-    """
+    """Deux Treeview synchronisés : la colonne Matricule utilise une police à chasse fixe
+    (un Treeview n'accepte qu'une seule police)."""
 
     def __init__(self, gauche: ttk.Treeview, droite: ttk.Treeview, col0: str):
         self.g, self.d, self.col0 = gauche, droite, col0
@@ -145,8 +138,7 @@ AU_CENTRE = {"Groupe", "Niveau", "Rang", "Type", "Appréciation"}
 
 
 class Tableau(ttk.Frame):
-    """Tableau (Treeview) : en-têtes cliquables pour trier, chiffres alignés à droite,
-    matricules en police à chasse fixe, barre de défilement."""
+    """Tableau avec tri par colonne, nombres alignés à droite et barre de défilement."""
 
     def __init__(self, parent, colonnes: list[tuple[str, str, int]], hauteur: int = 12):
         super().__init__(parent, style="Carte.TFrame")
@@ -214,7 +206,7 @@ class Tableau(ttk.Frame):
             self.arbre.heading(c, text=titre + fleche)
 
     def exporterCSV(self, parent, nomFichier: str) -> str | None:
-        """Enregistre le contenu du tableau dans un fichier CSV (séparateur « ; », lisible par Excel/LibreOffice)."""
+        """Enregistre le contenu du tableau dans un fichier CSV (séparateur ";", lisible par Excel/LibreOffice)."""
         chemin = filedialog.asksaveasfilename(parent=parent, defaultextension=".csv", initialfile=nomFichier,
                                               filetypes=[("Fichier CSV", "*.csv")])
         if not chemin:
@@ -244,7 +236,7 @@ class Tableau(ttk.Frame):
 
 
 class SelecteurCursus(ttk.Frame):
-    """Listes déroulantes en cascade : Département → Niveau → (Matière)."""
+    """Listes déroulantes en cascade : Département -> Niveau -> (Matière)."""
 
     def __init__(self, parent, etab: Etablissement, avecMatiere: bool = True, matiereOptionnelle: bool = False,
                  quandChange=None):
@@ -316,7 +308,7 @@ class SelecteurCursus(ttk.Frame):
         return self._mats[i] if 0 <= i < len(self._mats) else None
 
 
-# =============================================================================== fenêtre de connexion
+# Fenêtre de connexion
 class FenetreConnexion(tk.Toplevel):
     """Boîte de connexion : seul un administrateur authentifié accède à l'application."""
 
@@ -359,7 +351,7 @@ class FenetreConnexion(tk.Toplevel):
         self.msg.pack(fill="x", pady=(int(4 * e), 0))
         ttk.Button(carte, text="Se connecter  →", style="Accent.TButton", command=self._valider,
                    cursor="hand2").pack(fill="x", pady=(int(4 * e), 0))
-        # encart « compte de démonstration »
+        # encart "compte de démonstration"
         info = ttk.Frame(bloc, style="Info.TFrame", padding=(int(14 * e), int(10 * e)))
         info.pack(fill="x", pady=(int(18 * e), 0))
         tk.Label(info, text="Compte de démonstration", bg=self.BLEU_INFO, fg=BLEU_FONCE,
@@ -376,8 +368,7 @@ class FenetreConnexion(tk.Toplevel):
         self.bind("<Return>", lambda _e: self._valider())
         self.bind("<Escape>", lambda _e: self._annuler())
         self.protocol("WM_DELETE_WINDOW", self._annuler)
-        # Pas de transient() : la fenêtre principale est cachée pendant la connexion et,
-        # sous Linux, une fenêtre « transient » d'une fenêtre cachée reste invisible.
+        # pas de transient() : la fenêtre principale est masquée pendant la connexion
         self.deiconify()
         self.lift()
         self.attributes("-topmost", True)
@@ -483,15 +474,15 @@ EXPLICATIONS = {
 }
 
 
-# =============================================================================== fenêtre principale
+# Fenêtre principale
 class InterfaceGraphique:
-    """Fenêtre principale à onglets (diagramme : InterfaceGraphique «Tkinter» —pilote→ Etablissement)."""
+    """Fenêtre principale à onglets (diagramme : InterfaceGraphique "Tkinter" —pilote-> Etablissement)."""
 
     def __init__(self, etablissement: Etablissement, administrateurs: list[Administrateur]) -> None:
         self._etablissement = etablissement
         self._administrateurs = administrateurs
         self._admin: Administrateur | None = None
-        enregistrerPolices()            # polices embarquées, avant la création de la fenêtre Tk
+        enregistrerPolices()            # avant tk.Tk()
         self.fenetre = tk.Tk()
         self.fenetre.title(f"{TITRE} – {etablissement.nom}")
         self._styles()
@@ -501,9 +492,9 @@ class InterfaceGraphique:
         self.fenetre.minsize(1000, 640)
         self._icones = [i for i in (chargerImage("icone_64.png"), chargerImage("icone_32.png")) if i]
         if self._icones:
-            self.fenetre.iconphoto(True, *self._icones)    # icône dans la barre des tâches
+            self.fenetre.iconphoto(True, *self._icones)
 
-    # ------------------------------------------------------------------ apparence
+    # Apparence
     def _styles(self):
         """Choisit la meilleure police installée et adapte la hauteur des lignes à l'écran (HiDPI compris)."""
         global FAMILLE, FAMILLE_TITRE, FAMILLE_MONO, ECHELLE, PIXEL
@@ -526,7 +517,7 @@ class InterfaceGraphique:
         self.fenetre.configure(bg=FOND)
         st.configure(".", font=police(13), background=BLANC, foreground=ENCRE, bordercolor=BORD,
                      lightcolor=BLANC, darkcolor=BORD, troughcolor=FOND, focuscolor=BLEU)
-        # par défaut, les widgets sont posés sur des cartes blanches ; les pages sont gris clair
+        # fond blanc par défaut, gris pour les pages
         st.configure("TFrame", background=BLANC)
         st.configure("Page.TFrame", background=FOND)
         st.configure("Carte.TFrame", background=BLANC)
@@ -566,17 +557,17 @@ class InterfaceGraphique:
         st.layout("Minimal.TNotebook.Tab", [])
         st.configure("Minimal.TNotebook", background=FOND, borderwidth=0, bordercolor=FOND, lightcolor=FOND,
                      darkcolor=FOND, tabmargins=0)
-        # coins arrondis (cartes, champs, listes, boutons), comme sur les maquettes
+        # coins arrondis
         self._arrondi = arrondis.installer(st, PIXEL, {"blanc": BLANC, "page": FOND, "bandeau": BLEU_FONCE})
         st.configure("Accent.TButton", foreground=BLANC, font=police(13, True), padding=(16, int(ligne * 0.28)))
         st.configure("Bandeau.TButton", foreground=BLANC, font=police(12, True), padding=(14, int(ligne * 0.18)))
         st.configure("TButton", padding=(12, int(ligne * 0.22)))
         st.configure("Danger.TButton", foreground=BLANC, font=police(12, True), padding=(12, int(ligne * 0.22)))
-        # bouton grisé tant que l'action n'est pas possible (aucune ligne sélectionnée, par exemple)
+        # texte des boutons désactivés
         st.map("TButton", foreground=[("disabled", "#98A2B3")])
         st.map("Danger.TButton", foreground=[("disabled", "#98A2B3")])
 
-    # ------------------------------------------------------------------ méthodes du diagramme
+    # Méthodes du diagramme
     def lancer(self) -> None:
         """Écran de démarrage, puis connexion, puis fenêtre principale."""
         self.fenetre.withdraw()
@@ -610,7 +601,7 @@ class InterfaceGraphique:
         if erreur:
             DialogueErreur(self.fenetre, titre or "Action impossible", texte, conseil)
 
-    # ------------------------------------------------------------------ construction
+    # Construction
     def _construire(self):
         e = ECHELLE
         marge = int(16 * e)
@@ -683,7 +674,7 @@ class InterfaceGraphique:
     def _cadre(self, parent, titre: str | None = None, interieur: bool = True, **placement) -> ttk.Frame:
         """Carte blanche bordée d'un trait fin ; renvoie le cadre intérieur où poser les widgets."""
         e = ECHELLE
-        marge = int(5 * PIXEL)                    # laisse voir les coins arrondis de la carte
+        marge = int(5 * PIXEL)                    # marge intérieure
         carte = ttk.Frame(parent, style="Carte.TFrame", padding=marge)
         carte.pack(**placement)
         dedans = ttk.Frame(carte, padding=(int(10 * e), int(8 * e)) if interieur else 0)
@@ -710,7 +701,7 @@ class InterfaceGraphique:
         self.fenetre.deiconify()
         self.afficherMessage(f"Bienvenue, {self._admin.getNomComplet()}.")
 
-    # ================================================================== onglet 0 : tableau de bord
+    # Onglet 0 : tableau de bord
     def _ongletTableauDeBord(self):
         f = self.ongBord
         e = ECHELLE
@@ -846,7 +837,7 @@ class InterfaceGraphique:
         if chemin:
             self.afficherMessage(f"Tableau exporté : {chemin}")
 
-    # ================================================================== onglet 1 : saisie des notes
+    # Onglet 1 : saisie des notes
     def _ongletSaisie(self):
         f = self.ongSaisie
         e = ECHELLE
@@ -907,7 +898,7 @@ class InterfaceGraphique:
         return self._evals[i] if 0 <= i < len(self._evals) else None
 
     def _chargerNotes(self):
-        garde = self.tabNotes.selection()          # conserver l'étudiant sélectionné
+        garde = self.tabNotes.selection()
         self.tabNotes.vider()
         ev, niv = self._evaluation(), self.selSaisie.niveau()
         self.lblEval.config(text=f"noté sur {ev.noteMax:g} · moyenne : {ev.calculerMoyenne():.2f}" if ev else "")
@@ -925,7 +916,7 @@ class InterfaceGraphique:
         self._majBoutonNote()
 
     def _majBoutonNote(self):
-        """« Supprimer la note » n'est actif que si l'étudiant sélectionné a une note à cette évaluation."""
+        """"Supprimer la note" n'est actif que si l'étudiant sélectionné a une note à cette évaluation."""
         if not hasattr(self, "btnSupprNote"):
             return
         mat, ev = self.tabNotes.selection(), self._evaluation()
@@ -1050,7 +1041,7 @@ class InterfaceGraphique:
                                                                                 sticky="ew", pady=(12, 0))
         dlg.grab_set()
 
-    # ================================================================== onglet 2 : étudiants (CRUD)
+    # Onglet 2 : étudiants (CRUD)
     def _ongletEtudiants(self):
         f = self.ongEtudiants
         e = ECHELLE
@@ -1059,7 +1050,7 @@ class InterfaceGraphique:
         tete.pack(fill="x")
         ttk.Label(tete, text="Inscrire un étudiant", style="Section.TLabel").pack(side="left")
         ttk.Label(tete, text="Tous les champs sont obligatoires", style="Info.TLabel").pack(side="right")
-        # étape 1 : identité (libellés au-dessus des champs, colonnes de même largeur)
+        # étape 1 : identité
         self._etape(carte, "1", "Identité")
         grille = ttk.Frame(carte)
         grille.pack(fill="x")
@@ -1298,7 +1289,7 @@ class InterfaceGraphique:
         self._chargerNotes()
         self._calculerMoyennes()
 
-    # ================================================================== onglet 3 : coefficients
+    # Onglet 3 : coefficients
     def _ongletCoefficients(self):
         f = self.ongCoef
         e = ECHELLE
@@ -1340,7 +1331,7 @@ class InterfaceGraphique:
             self._chargerCoefficients()
             self._calculerMoyennes()
 
-    # ================================================================== onglet 4 : moyennes
+    # Onglet 4 : moyennes
     def _ongletMoyennes(self):
         f = self.ongMoyennes
         f = self._cadre(f, fill="both", expand=True)
@@ -1383,7 +1374,7 @@ class InterfaceGraphique:
         admis = sum(1 for _, moy in lignes if moy >= 10)
         self.lblMoy.config(text=f"{titre}\n{len(lignes)} étudiant(s) noté(s) · {admis} avec une moyenne ≥ 10")
 
-    # ================================================================== onglet 5 : recherche
+    # Onglet 5 : recherche
     def _ongletRecherche(self):
         f = self.ongRecherche
         e = ECHELLE
@@ -1396,7 +1387,7 @@ class InterfaceGraphique:
         for c, lib in (("Nom", "Nom ou prénom"), ("Matricule", "Matricule"), ("Niveau", "Niveau")):
             ttk.Radiobutton(ligne, text=lib, value=c, variable=self.varCritere,
                             command=self._critereChange).pack(side="left", padx=(0, int(14 * e)))
-        # 2. champ de recherche bien visible : loupe, texte d'exemple, bouton d'effacement
+        # 2. champ de recherche
         ligneChamp = ttk.Frame(haut)
         ligneChamp.pack(fill="x", pady=(int(10 * e), 0))
         self.zoneChamp = ttk.Frame(ligneChamp, style="Recherche.TFrame", padding=(int(6 * PIXEL), int(4 * PIXEL)))
@@ -1426,7 +1417,7 @@ class InterfaceGraphique:
         ttk.Button(ligneChamp, text="Rechercher", style="Accent.TButton",
                    command=lambda: self._rechercherEtudiants(manuel=True)).pack(side="right",
                                                                                 padx=(int(12 * e), 0))
-        # 3. aide qui change selon le critère (et message « aucun résultat »)
+        # 3. texte d'aide
         self.lblAideRech = ttk.Label(haut, text="", style="Info.TLabel", wraplength=int(900 * e), justify="left")
         self.lblAideRech.pack(anchor="w", pady=(int(6 * e), int(4 * e)))
         self._attenteRech = None

@@ -15,7 +15,7 @@ if TYPE_CHECKING:
 
 
 class Evaluation:
-    """Évaluation d'une matière. Elle contient ses notes (composition Evaluation ◆ Note)."""
+    """Évaluation d'une matière. Elle contient ses notes (composition Evaluation Note)."""
 
     def __init__(self, libelle: str, type: TypeEvaluation, date_: date | None = None,
                  noteMax: float = 20.0) -> None:
@@ -30,7 +30,7 @@ class Evaluation:
         self._type = type
         self._date = date_ or date.today()
         self._noteMax = float(noteMax)
-        self._notes: list[Note] = []          # réalisation de la composition « contient »
+        self._notes: list[Note] = []
         self._matiere: "Matiere | None" = None
 
     @property
@@ -69,7 +69,7 @@ class Evaluation:
         if self.noteDe(e) is not None:
             raise DoublonErreur(f"{e.getNomComplet()} a déjà une note pour « {self._libelle} ». "
                                 "Utilisez la modification.")
-        n = Note(valeur, self, e, administrateur)   # lève NoteInvalideErreur si besoin
+        n = Note(valeur, self, e, administrateur)
         self._notes.append(n)
         e._ajouterNote(n)
         return n

@@ -12,12 +12,7 @@ if TYPE_CHECKING:
 
 
 class Etablissement:
-    """Institut ou université.
-
-    Composition Etablissement ◆ Departement (« comprend ») et agrégation Etablissement ◇ Etudiant
-    (« inscrit »). Les étudiants sont rangés dans un dict indexé par matricule (équivalent HashMap),
-    ce qui rend la recherche par matricule immédiate.
-    """
+    """Établissement : départements et étudiants inscrits (dictionnaire indexé par matricule)."""
 
     def __init__(self, nom: str, ville: str = "") -> None:
         nom = (nom or "").strip()
@@ -36,7 +31,7 @@ class Etablissement:
     def ville(self) -> str:
         return self._ville
 
-    # ---------------------------------------------------------------- départements
+    # Départements
     def ajouterDepartement(self, d: "Departement") -> None:
         if any(x.code == d.code for x in self._departements):
             raise DoublonErreur(f"Le département {d.code} existe déjà.")
@@ -46,7 +41,7 @@ class Etablissement:
     def getDepartements(self) -> list["Departement"]:
         return list(self._departements)
 
-    # ---------------------------------------------------------------- étudiants (CRUD)
+    # Étudiants (CRUD)
     def inscrireEtudiant(self, e: "Etudiant") -> None:
         if e.matricule in self._etudiants:
             raise DoublonErreur(f"Le matricule {e.matricule} est déjà inscrit.")
@@ -64,7 +59,7 @@ class Etablissement:
     def getEtudiants(self) -> list["Etudiant"]:
         return sorted(self._etudiants.values(), key=lambda e: e.getNomComplet())
 
-    # ---------------------------------------------------------------- recherches
+    # Recherches
     def rechercherParMatricule(self, matricule: str) -> "Etudiant":
         e = self._etudiants.get((matricule or "").strip().upper())
         if e is None:
@@ -73,7 +68,7 @@ class Etablissement:
 
     @staticmethod
     def _simplifier(texte: str) -> str:
-        """Minuscules sans accents : « Traoré » et « TRAORE » deviennent tous deux « traore »."""
+        """Minuscules sans accents : "Traoré" et "TRAORE" deviennent tous deux "traore"."""
         decompose = unicodedata.normalize("NFD", texte or "")
         return "".join(c for c in decompose if not unicodedata.combining(c)).lower().strip()
 

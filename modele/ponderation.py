@@ -4,7 +4,7 @@ from modele.type_evaluation import TypeEvaluation
 
 
 class Ponderation:
-    """Coefficients des types d'évaluation pour une matière (composition Matiere ◆ Ponderation)."""
+    """Coefficients des types d'évaluation pour une matière (composition Matiere Ponderation)."""
 
     def __init__(self, coefControle: float = 1.0, coefTP: float = 1.0, coefExamen: float = 2.0) -> None:
         self._coefControle = 0.0
