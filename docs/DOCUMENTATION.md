@@ -105,7 +105,7 @@ Le logo est rangé dans `interface/ressources/` en PNG à fond transparent, en p
 
 La fenêtre de connexion reprend la même identité visuelle (fond crème, bleus du logo, vert sauge). En cas d'erreur, un message s'affiche et la fenêtre fait une petite secousse. Une case permet d'afficher le mot de passe. Compte de démonstration : `admin` / `admin123`.
 
-### 4.2 Page « Vue d'ensemble »
+### 4.2 Onglet « Tableau de bord »
 
 ![Tableau de bord](captures/00_tableau_de_bord.png)
 
@@ -153,9 +153,15 @@ Choisissez un niveau. Avec « (toutes – moyenne générale) », vous obtenez l
 
 ### 4.8 Ergonomie
 
-**Direction visuelle** : interface épurée, pensée pour l'autorité et la lisibilité — fond crème, beaucoup d'espace, une seule couleur d'accent (les bleus du logo), le rouge réservé aux moyennes inférieures à 10. La navigation est une barre de liens texte (l'onglet actif est souligné) ; chaque page commence par un grand titre et une ligne d'explication ; les tableaux n'ont ni cadre ni couleur de fond d'en-tête.
+**Direction visuelle** : bandeau bleu nuit, barre d'onglets blanche (onglet actif souligné), fond gris clair et contenu posé sur des cartes blanches bordées d'un trait fin ; en-têtes de tableaux bleu pâle, chiffres alignés à droite, rouge réservé aux notes et moyennes inférieures à 10.
 
-**Polices embarquées** : les titres et les chiffres utilisent **Montserrat** (le style des lettres du logo), le texte utilise **Inter**, très lisible à l'écran. Les fichiers sont dans `interface/ressources/polices/` (licence SIL Open Font License, fournie). Comme Tkinter ne lit pas un fichier de police directement, `interface/polices.py` les rend visibles avant la création de la fenêtre : police privée au programme sous Windows, configuration fontconfig temporaire sous Linux, CoreText sous macOS. Rien n'est installé sur l'ordinateur ; en cas d'échec, l'application garde la meilleure police déjà présente.
+**Typographie (polices embarquées, licence SIL OFL, dans `interface/ressources/polices/`)** :
+- **Plus Jakarta Sans** pour les titres et les onglets ;
+- **Inter à chiffres tabulaires** pour les tableaux et les formulaires : tous les chiffres ont la même largeur, les colonnes de notes restent alignées. Tkinter ne sait pas activer la fonction OpenType « tnum » : les chiffres tabulaires ont donc été figés dans le fichier de police (famille « Inter Tabulaire ») ;
+- **JetBrains Mono** pour les matricules. Un tableau Tkinter n'accepte qu'une police : la colonne « Matricule » est un second tableau collé au premier et synchronisé avec lui (lignes, sélection, défilement, tri) ;
+- tailles exprimées en pixels et adaptées aux écrans haute résolution, **jamais en dessous de 12 px**.
+
+`interface/polices.py` rend ces polices visibles avant la création de la fenêtre (police privée au programme sous Windows, configuration fontconfig temporaire sous Linux, CoreText sous macOS), sans rien installer ; en cas d'échec, l'application garde les polices du système.
 
 L'interface s'adapte à l'écran : hauteur des lignes et largeur des colonnes ajustées aux écrans haute résolution, fenêtre dimensionnée selon l'écran. Les moyennes inférieures à 10 sont en rouge, celles d'au moins 14 en vert. La barre d'état, en bas, confirme chaque action (✔) ou explique l'erreur (✖).
 

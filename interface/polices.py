@@ -1,4 +1,5 @@
-"""Polices embarquées dans le projet : Montserrat (titres) et Inter (texte).
+"""Polices embarquées : Plus Jakarta Sans (titres, onglets), Inter à chiffres tabulaires (tableaux,
+formulaires) et JetBrains Mono (matricules).
 
 Tkinter ne sait pas charger un fichier de police directement. On rend donc les polices du dossier
 ressources/polices visibles par le système AVANT de créer la fenêtre Tk :
@@ -14,8 +15,9 @@ import sys
 import tempfile
 
 DOSSIER = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ressources", "polices")
-POLICE_TITRE = "Montserrat"
-POLICE_TEXTE = "Inter"
+POLICE_TITRE = "Plus Jakarta Sans"
+POLICE_TEXTE = "Inter Tabulaire"     # Inter dont les chiffres ont tous la même largeur (colonnes alignées)
+POLICE_MONO = "JetBrains Mono"
 
 
 def _fichiers() -> list[str]:
