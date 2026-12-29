@@ -571,6 +571,7 @@ class InterfaceGraphique:
         st.configure("Accent.TButton", foreground=BLANC, font=police(13, True), padding=(16, int(ligne * 0.28)))
         st.configure("Bandeau.TButton", foreground=BLANC, font=police(12, True), padding=(14, int(ligne * 0.18)))
         st.configure("TButton", padding=(12, int(ligne * 0.22)))
+        st.configure("Danger.TButton", foreground=BLANC, font=police(12, True), padding=(12, int(ligne * 0.22)))
 
     # ------------------------------------------------------------------ méthodes du diagramme
     def lancer(self) -> None:
@@ -880,7 +881,8 @@ class InterfaceGraphique:
         self.varNote.trace_add("write", lambda *_a: self._effacerErreurNote())
         ttk.Button(form, text="Enregistrer", style="Accent.TButton",
                    command=self._enregistrerNote).pack(fill="x", pady=2)
-        ttk.Button(form, text="Supprimer la note", command=self._supprimerNote).pack(fill="x", pady=2)
+        ttk.Button(form, text="Supprimer la note", style="Danger.TButton", command=self._supprimerNote,
+                   cursor="hand2").pack(fill="x", pady=2)
         ttk.Label(form, text="Valeurs admises : de 0 à la note maximale\n(virgule ou point).",
                   style="Info.TLabel").pack(anchor="w", pady=(int(10 * e), 0))
         self._chargerEvaluations()
@@ -1097,7 +1099,8 @@ class InterfaceGraphique:
         barre = ttk.Frame(liste)
         barre.pack(fill="x", pady=(0, int(10 * e)))
         ttk.Label(barre, text="Étudiants inscrits", style="Section.TLabel").pack(side="left")
-        ttk.Button(barre, text="Supprimer l'étudiant sélectionné", command=self._supprimerEtudiant).pack(side="right")
+        ttk.Button(barre, text="Supprimer l'étudiant sélectionné", style="Danger.TButton",
+                   command=self._supprimerEtudiant, cursor="hand2").pack(side="right")
         ttk.Button(barre, text="Changer de groupe", command=self._changerGroupe).pack(side="right", padx=6)
         self.tabEtu = Tableau(liste, [("mat", "Matricule", 110), ("nom", "Nom", 150), ("prenom", "Prénom", 150),
                                       ("naiss", "Naissance", 100), ("dep", "Département", 150),
