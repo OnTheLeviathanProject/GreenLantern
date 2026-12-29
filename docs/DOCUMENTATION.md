@@ -153,7 +153,9 @@ Choisissez un niveau. Avec « (toutes – moyenne générale) », vous obtenez l
 
 ### 4.8 Ergonomie
 
-L'interface s'adapte à l'écran : police choisie parmi celles installées, hauteur des lignes et largeur des colonnes ajustées aux écrans haute résolution, fenêtre dimensionnée selon l'écran. Les moyennes inférieures à 10 sont en rouge, celles d'au moins 14 en vert. La barre d'état, en bas, confirme chaque action (✔) ou explique l'erreur (✖).
+**Polices embarquées** : les titres et les chiffres utilisent **Montserrat** (le style des lettres du logo), le texte utilise **Inter**, très lisible à l'écran. Les fichiers sont dans `interface/ressources/polices/` (licence SIL Open Font License, fournie). Comme Tkinter ne lit pas un fichier de police directement, `interface/polices.py` les rend visibles avant la création de la fenêtre : police privée au programme sous Windows, configuration fontconfig temporaire sous Linux, CoreText sous macOS. Rien n'est installé sur l'ordinateur ; en cas d'échec, l'application garde la meilleure police déjà présente.
+
+L'interface s'adapte à l'écran : hauteur des lignes et largeur des colonnes ajustées aux écrans haute résolution, fenêtre dimensionnée selon l'écran. Les moyennes inférieures à 10 sont en rouge, celles d'au moins 14 en vert. La barre d'état, en bas, confirme chaque action (✔) ou explique l'erreur (✖).
 
 ## 5. Tests
 
