@@ -83,8 +83,8 @@ GestionNotes/
 │   └── test_modele.py           tests unitaires
 ├── docs/
 │   ├── DOCUMENTATION.md         documentation technique et guide d'utilisation
-│   ├── Diagramme_de_classes.drawio
 │   └── captures/                captures d'écran
+├── Diagramme_de_classes.drawio   diagramme de classes UML (à ouvrir avec draw.io / diagrams.net)
 ├── requirements.txt
 └── README.md
 ```
@@ -93,4 +93,4 @@ GestionNotes/
 
 Comme le permet le sujet, les données sont gardées **en mémoire** dans des collections Python (`list`, `dict`). Elles sont perdues à la fermeture de l'application. Un jeu d'essai (2 départements, 3 niveaux, 8 matières, 20 étudiants, des notes) est rechargé à chaque lancement.
 
-Voir `docs/DOCUMENTATION.md` pour l'architecture, les règles de calcul et le guide d'utilisation.
+Le diagramme de classes UML est le fichier `Diagramme_de_classes.drawio`, à la racine du projet. Voir `docs/DOCUMENTATION.md` pour l'architecture, les règles de calcul et le guide d'utilisation.

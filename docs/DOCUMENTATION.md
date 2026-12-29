@@ -11,7 +11,7 @@ L'application permet aux administrateurs d'un institut ou d'une université de s
 
 ## 2. Architecture
 
-Le code suit le diagramme de classes validé (`docs/Diagramme_de_classes.drawio`). Il est organisé en deux couches :
+Le code suit le diagramme de classes validé (`Diagramme_de_classes.drawio`, à la racine du projet). Il est organisé en deux couches :
 
 | Couche | Paquet | Rôle |
 |---|---|---|
