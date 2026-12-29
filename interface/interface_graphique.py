@@ -318,65 +318,67 @@ class SelecteurCursus(ttk.Frame):
 class FenetreConnexion(tk.Toplevel):
     """Boîte de connexion : seul un administrateur authentifié accède à l'application."""
 
+    BLEU_INFO, BORD_INFO, CHAMP = "#D6E8FA", "#B9D6F2", "#F7F9FB"
+
     def __init__(self, racine: tk.Tk, administrateurs: list[Administrateur]):
         super().__init__(racine)
         self.administrateurs = administrateurs
         self.admin: Administrateur | None = None
-        self.title("Connexion – " + TITRE)
-        self.resizable(False, False)
-        self.configure(bg=CREME)
+        self.title("Connexion — Institut IFOAD")
+        self.configure(bg=FOND)
         e = ECHELLE
-        conteneur = tk.Frame(self, bg=CREME, padx=int(36 * e), pady=int(28 * e))
-        conteneur.pack()
-        # logo de l'application (emblème dessiné en secours si l'image manque)
-        self.logo = chargerImage("icone_128.png" if e >= 1.4 else "icone_96.png")
+        W, H = int(980 * e), int(760 * e)
+        sw, sh = self.winfo_screenwidth(), self.winfo_screenheight()
+        W, H = min(W, int(sw * 0.9)), min(H, int(sh * 0.88))
+        self.geometry(f"{W}x{H}+{(sw - W) // 2}+{(sh - H) // 3}")
+        self.minsize(int(420 * e), int(560 * e))
+        # bloc centré
+        bloc = tk.Frame(self, bg=FOND)
+        bloc.place(relx=0.5, rely=0.5, anchor="center")
+        self.logo = chargerImage("icone_64.png" if e >= 1.4 else "icone_48.png")
         if self.logo:
-            tk.Label(conteneur, image=self.logo, bg=CREME).pack()
-        else:
-            taille = int(96 * e)
-            cv = tk.Canvas(conteneur, width=taille, height=taille, bg=CREME, highlightthickness=0)
-            cv.pack()
-            dessinerEmbleme(cv, taille / 2, taille / 2, taille * 0.40, 1.0, fond=CREME)
-        tk.Label(conteneur, text=TITRE, bg=CREME, fg=LOGO_NUIT, font=police(20, True, titre=True)).pack(pady=(10, 0))
-        tk.Label(conteneur, text="Espace administrateur", bg=CREME, fg=TEXTE_DOUX, font=police(14)).pack(
-            pady=(2, int(18 * e)))
-        # carte blanche
-        carte = tk.Frame(conteneur, bg=BLANC, highlightthickness=1, highlightbackground=BORDURE, highlightcolor=BORDURE,
-                         padx=int(24 * e), pady=int(20 * e))
+            tk.Label(bloc, image=self.logo, bg=FOND).pack()
+        tk.Label(bloc, text=TITRE, bg=FOND, fg=BLEU_FONCE, font=police(18, True, titre=True)).pack(
+            pady=(int(10 * e), 0))
+        tk.Label(bloc, text="Espace administrateur", bg=FOND, fg=ENCRE, font=police(12)).pack(
+            pady=(int(2 * e), int(18 * e)))
+        largeur = int(340 * e)
+        # carte du formulaire
+        carte = tk.Frame(bloc, bg=BLANC, highlightthickness=1, highlightbackground=BORD, highlightcolor=BORD,
+                         padx=int(18 * e), pady=int(18 * e), width=largeur)
         carte.pack(fill="x")
         self.varId, self.varMdp = tk.StringVar(), tk.StringVar()
         eId = self._champ(carte, "IDENTIFIANT", self.varId)
         self.eMdp = self._champ(carte, "MOT DE PASSE", self.varMdp, secret=True)
-        ligne = tk.Frame(carte, bg=BLANC)
-        ligne.pack(fill="x")
         self.varVoir = tk.BooleanVar(value=False)
-        tk.Checkbutton(ligne, text="Afficher le mot de passe", variable=self.varVoir, command=self._basculer,
-                       bg=BLANC, fg=TEXTE_DOUX, activebackground=BLANC, selectcolor=BLANC, bd=0,
-                       highlightthickness=0, font=police(12)).pack(side="left")
-        self.msg = tk.Label(carte, text="", bg=BLANC, fg=ROUGE, font=police(13))
-        self.msg.pack(fill="x", pady=(8, 0))
-        bouton = tk.Button(carte, text="Se connecter   →", command=self._valider, bg=LOGO_NUIT, fg=BLANC,
-                           activebackground=LOGO_BLEU, activeforeground=BLANC, relief="flat", bd=0,
-                           font=police(15, True), cursor="hand2", pady=int(10 * e))
-        bouton.pack(fill="x", pady=(8, 0))
-        # encart d'aide, dans l'esprit des encarts « informatifs » (fond vert sauge)
-        aide = tk.Frame(conteneur, bg=SAUGE_CLAIR, padx=int(14 * e), pady=int(10 * e))
-        aide.pack(fill="x", pady=(int(16 * e), 0))
-        tk.Label(aide, text="Compte de démonstration", bg=SAUGE_CLAIR, fg=SAUGE, font=police(13, True)).pack(
-            anchor="w")
-        tk.Label(aide, text="Identifiant : admin   ·   Mot de passe : admin123", bg=SAUGE_CLAIR, fg=TEXTE_DOUX,
-                 font=police(13)).pack(anchor="w")
-        tk.Label(conteneur, text="Institut IFOAD · Ouagadougou", bg=CREME, fg=TEXTE_DOUX, font=police(12)).pack(
-            pady=(int(14 * e), 0))
+        tk.Checkbutton(carte, text="Afficher le mot de passe", variable=self.varVoir, command=self._basculer,
+                       bg=BLANC, fg=ENCRE, activebackground=BLANC, selectcolor=BLANC, bd=0, highlightthickness=0,
+                       font=police(12), anchor="w").pack(fill="x")
+        self.msg = tk.Label(carte, text="", bg=BLANC, fg=ROUGE, font=police(12), anchor="w")
+        self.msg.pack(fill="x", pady=(int(4 * e), 0))
+        tk.Button(carte, text="Se connecter  →", command=self._valider, bg=BLEU_FONCE, fg=BLANC,
+                  activebackground=BLEU, activeforeground=BLANC, relief="flat", bd=0, font=police(13, True),
+                  cursor="hand2", pady=int(8 * e)).pack(fill="x", pady=(int(4 * e), 0))
+        # encart « compte de démonstration »
+        info = tk.Frame(bloc, bg=self.BLEU_INFO, highlightthickness=1, highlightbackground=self.BORD_INFO,
+                        highlightcolor=self.BORD_INFO, padx=int(12 * e), pady=int(9 * e))
+        info.pack(fill="x", pady=(int(18 * e), 0))
+        tk.Label(info, text="Compte de démonstration", bg=self.BLEU_INFO, fg=BLEU_FONCE,
+                 font=police(12, True)).pack(anchor="w")
+        ligne = tk.Frame(info, bg=self.BLEU_INFO)
+        ligne.pack(anchor="w", pady=(int(2 * e), 0))
+        for texte, mono in (("Identifiant : ", False), ("admin", True), (" · Mot de passe : ", False),
+                            ("admin123", True)):
+            tk.Label(ligne, text=texte, bg=self.BLEU_INFO, fg=BLEU_FONCE, bd=0, padx=0,
+                     font=police(12, mono, mono=mono)).pack(side="left")
+        tk.Label(bloc, text="Institut IFOAD · Ouagadougou", bg=FOND, fg=ENCRE, font=police(12)).pack(
+            pady=(int(22 * e), 0))
+        carte.configure(width=largeur)
         self.bind("<Return>", lambda _e: self._valider())
         self.bind("<Escape>", lambda _e: self._annuler())
         self.protocol("WM_DELETE_WINDOW", self._annuler)
         # Pas de transient() : la fenêtre principale est cachée pendant la connexion et,
         # sous Linux, une fenêtre « transient » d'une fenêtre cachée reste invisible.
-        self.update_idletasks()
-        x = (self.winfo_screenwidth() - self.winfo_reqwidth()) // 2
-        y = (self.winfo_screenheight() - self.winfo_reqheight()) // 3
-        self.geometry(f"+{x}+{y}")
         self.deiconify()
         self.lift()
         self.attributes("-topmost", True)
@@ -385,11 +387,12 @@ class FenetreConnexion(tk.Toplevel):
         self.grab_set()
 
     def _champ(self, parent, libelle: str, var: tk.StringVar, secret: bool = False) -> tk.Entry:
-        tk.Label(parent, text=libelle, bg=BLANC, fg=TEXTE_DOUX, font=police(12, True)).pack(anchor="w")
-        champ = tk.Entry(parent, textvariable=var, show="•" if secret else "", width=30, font=police(15),
-                         bg=BLANC, fg=LOGO_NUIT, insertbackground=LOGO_NUIT, relief="flat", highlightthickness=1,
-                         highlightbackground=BORDURE, highlightcolor=LOGO_BLEU)
-        champ.pack(fill="x", ipady=int(7 * ECHELLE), pady=(4, 12))
+        e = ECHELLE
+        tk.Label(parent, text=libelle, bg=BLANC, fg=ENCRE, font=police(12, True), anchor="w").pack(fill="x")
+        champ = tk.Entry(parent, textvariable=var, show="•" if secret else "", width=34, font=police(13),
+                         bg=self.CHAMP, fg=ENCRE, insertbackground=ENCRE, relief="flat", highlightthickness=1,
+                         highlightbackground=BORD, highlightcolor=BLEU)
+        champ.pack(fill="x", ipady=int(6 * e), pady=(int(5 * e), int(12 * e)))
         return champ
 
     def _basculer(self):
