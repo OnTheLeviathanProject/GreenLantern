@@ -153,7 +153,11 @@ Choisissez un niveau. Avec « (toutes – moyenne générale) », vous obtenez l
 
 ![Recherche](captures/05_recherche.png)
 
-- **Partie haute** : recherche d'étudiants par nom (même partiel), par matricule ou par niveau. Cliquez sur un étudiant pour voir le détail de ses notes et ses moyennes par matière.
+- **Partie haute** : choisissez « Nom ou prénom », « Matricule » ou « Niveau », puis utilisez le grand champ de recherche (loupe, texte d'exemple, croix pour effacer). Une ligne d'aide, sous le champ, explique quoi taper selon le critère choisi.
+  - par nom : tout ou partie du nom ou du prénom, **sans tenir compte des majuscules ni des accents** (« Traoré », « traore » et « tra » trouvent TRAORE Fatimata) ; les résultats s'affichent pendant la frappe, dès 2 lettres ;
+  - par matricule : le matricule complet, affiché en JetBrains Mono, puis Entrée ;
+  - par niveau : un département et un niveau, la liste s'affiche aussitôt.
+  Si rien ne correspond, un message sous le champ dit pourquoi et quoi essayer (sans fenêtre à fermer). Cliquez sur un étudiant pour voir le détail de ses notes et ses moyennes par matière.
 - **Partie basse** : résultats d'un groupe dans une matière, de tous les étudiants d'une matière, ou moyennes générales de tout un département, avec export CSV.
 
 ### 4.8 Ergonomie

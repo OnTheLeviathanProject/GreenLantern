@@ -66,6 +66,8 @@ class TestModele(unittest.TestCase):
     def test_recherches(self):
         self.assertIs(self.etab.rechercherParMatricule("inf001"), self.e)
         self.assertEqual(self.etab.rechercherParNom("saw"), [self.e])
+        self.assertEqual(self.etab.rechercherParNom("Sawadógo"), [self.e])      # accents ignorés
+        self.assertEqual(self.etab.rechercherParNom("sawadogo mou"), [self.e])  # nom complet
         self.assertEqual(self.niv.rechercherEtudiants(), [self.e])
         with self.assertRaises(IntrouvableErreur):
             self.etab.rechercherParMatricule("XXX")

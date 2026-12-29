@@ -1,6 +1,7 @@
 """Classe Etablissement : racine du modèle, garde les données en mémoire (collections Python)."""
 from __future__ import annotations
 
+import unicodedata
 from typing import TYPE_CHECKING
 
 from modele.exceptions import DonneeInvalideErreur, DoublonErreur, IntrouvableErreur
@@ -70,9 +71,17 @@ class Etablissement:
             raise IntrouvableErreur(f"Aucun étudiant de matricule « {matricule} ».")
         return e
 
+    @staticmethod
+    def _simplifier(texte: str) -> str:
+        """Minuscules sans accents : « Traoré » et « TRAORE » deviennent tous deux « traore »."""
+        decompose = unicodedata.normalize("NFD", texte or "")
+        return "".join(c for c in decompose if not unicodedata.combining(c)).lower().strip()
+
     def rechercherParNom(self, nom: str) -> list["Etudiant"]:
-        """Étudiants dont le nom ou le prénom contient le texte (sans tenir compte de la casse)."""
-        cle = (nom or "").strip().lower()
+        """Étudiants dont le nom ou le prénom contient le texte (sans tenir compte des majuscules ni des accents)."""
+        cle = self._simplifier(nom)
         if not cle:
             return []
-        return [e for e in self.getEtudiants() if cle in e.nom.lower() or cle in e.prenom.lower()]
+        return [e for e in self.getEtudiants()
+                if cle in self._simplifier(e.nom) or cle in self._simplifier(e.prenom)
+                or cle in self._simplifier(e.getNomComplet())]

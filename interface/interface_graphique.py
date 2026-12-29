@@ -1216,20 +1216,49 @@ class InterfaceGraphique:
     # ================================================================== onglet 5 : recherche
     def _ongletRecherche(self):
         f = self.ongRecherche
+        e = ECHELLE
         haut = self._cadre(f, "Notes d'un étudiant", fill="x")
+        # 1. critère
         ligne = ttk.Frame(haut)
         ligne.pack(fill="x")
+        ttk.Label(ligne, text="Rechercher par", style="Champ.TLabel").pack(side="left", padx=(0, int(12 * e)))
         self.varCritere = tk.StringVar(value="Nom")
-        for c in ("Nom", "Matricule", "Niveau"):
-            ttk.Radiobutton(ligne, text=c, value=c, variable=self.varCritere,
-                            command=self._critereChange).pack(side="left", padx=(0, 8))
+        for c, lib in (("Nom", "Nom ou prénom"), ("Matricule", "Matricule"), ("Niveau", "Niveau")):
+            ttk.Radiobutton(ligne, text=lib, value=c, variable=self.varCritere,
+                            command=self._critereChange).pack(side="left", padx=(0, int(14 * e)))
+        # 2. champ de recherche bien visible : loupe, texte d'exemple, bouton d'effacement
+        ligneChamp = ttk.Frame(haut)
+        ligneChamp.pack(fill="x", pady=(int(10 * e), 0))
+        self.zoneChamp = tk.Frame(ligneChamp, bg=BLANC, highlightthickness=2, highlightbackground="#B8C4D1",
+                                  highlightcolor=BLEU)
+        self.zoneChamp.pack(side="left", fill="x", expand=True)
+        d = int(20 * e)
+        loupe = tk.Canvas(self.zoneChamp, width=d, height=d, bg=BLANC, highlightthickness=0)
+        loupe.create_oval(d * 0.12, d * 0.12, d * 0.64, d * 0.64, outline=GRIS, width=max(2, int(2 * e)))
+        loupe.create_line(d * 0.58, d * 0.58, d * 0.9, d * 0.9, fill=GRIS, width=max(2, int(2 * e)),
+                          capstyle="round")
+        loupe.pack(side="left", padx=(int(10 * e), int(4 * e)))
         self.varTexte = tk.StringVar()
-        self.eRech = ttk.Entry(ligne, textvariable=self.varTexte, width=24)
-        self.eRech.pack(side="left", padx=8)
-        self.eRech.bind("<Return>", lambda _e: self._rechercherEtudiants())
-        self.selRech = SelecteurCursus(ligne, self._etablissement, avecMatiere=False)
-        ttk.Button(ligne, text="Rechercher", style="Accent.TButton",
-                   command=self._rechercherEtudiants).pack(side="right")
+        self.eRech = tk.Entry(self.zoneChamp, textvariable=self.varTexte, font=police(15), bg=BLANC, fg=ENCRE,
+                              insertbackground=ENCRE, relief="flat", bd=0, highlightthickness=0)
+        self.eRech.pack(side="left", fill="x", expand=True, ipady=int(8 * e), padx=(int(4 * e), 0))
+        self.lblExemple = tk.Label(self.eRech, text="", bg=BLANC, fg="#98A2B3", font=police(15), cursor="xterm")
+        self.lblExemple.bind("<Button-1>", lambda _e: self.eRech.focus_set())
+        self.btnEffacer = tk.Label(self.zoneChamp, text="✕", bg=BLANC, fg=GRIS, font=police(14), cursor="hand2",
+                                   padx=int(10 * e))
+        self.btnEffacer.bind("<Button-1>", lambda _e: (self.varTexte.set(""), self.eRech.focus_set()))
+        self.eRech.bind("<Return>", lambda _e: self._rechercherEtudiants(manuel=True))
+        self.eRech.bind("<Escape>", lambda _e: self.varTexte.set(""))
+        self.varTexte.trace_add("write", lambda *_a: self._texteChange())
+        self.selRech = SelecteurCursus(ligneChamp, self._etablissement, avecMatiere=False,
+                                       quandChange=lambda: self._rechercherEtudiants(manuel=True))
+        ttk.Button(ligneChamp, text="Rechercher", style="Accent.TButton",
+                   command=lambda: self._rechercherEtudiants(manuel=True)).pack(side="right",
+                                                                                padx=(int(12 * e), 0))
+        # 3. aide qui change selon le critère (et message « aucun résultat »)
+        self.lblAideRech = ttk.Label(haut, text="", style="Info.TLabel", wraplength=int(900 * e), justify="left")
+        self.lblAideRech.pack(anchor="w", pady=(int(6 * e), int(4 * e)))
+        self._attenteRech = None
         zone = ttk.Frame(haut)
         zone.pack(fill="both", expand=True, pady=(8, 0))
         self.tabRechEtu = Tableau(zone, [("mat", "Matricule", 100), ("nom", "Nom et prénom", 200),
@@ -1267,39 +1296,105 @@ class InterfaceGraphique:
                                     ("app", "Appréciation", 120)], hauteur=5)
         self.tabRes.pack(fill="both", expand=True)
         self._majGroupesRes()
+        self._critereChange()
+
+    AIDES_RECHERCHE = {
+        "Nom": ("Exemple : Traoré, Fatimata ou seulement « tra »",
+                "Tapez tout ou partie du nom ou du prénom ; les majuscules et les accents ne comptent pas. "
+                "Les résultats s'affichent pendant la frappe, dès 2 lettres. Cliquez ensuite sur un étudiant "
+                "pour voir le détail de ses notes."),
+        "Matricule": ("Exemple : INL1002",
+                      "Tapez le matricule complet (3 lettres et 4 chiffres, par exemple INL1002), puis Entrée. "
+                      "Les majuscules ne sont pas obligatoires."),
+        "Niveau": ("", "Choisissez un département puis un niveau : tous ses étudiants s'affichent, avec leur "
+                       "moyenne générale."),
+    }
 
     def _critereChange(self):
-        if self.varCritere.get() == "Niveau":
-            self.eRech.pack_forget()
-            self.selRech.pack(side="left", padx=8)
+        crit = self.varCritere.get()
+        exemple, aide = self.AIDES_RECHERCHE[crit]
+        if crit == "Niveau":
+            self.zoneChamp.pack_forget()
+            self.selRech.pack(side="left")
+            self._rechercherEtudiants(manuel=True)
         else:
             self.selRech.pack_forget()
-            self.eRech.pack(side="left", padx=8)
+            self.zoneChamp.pack(side="left", fill="x", expand=True)
+            self.eRech.config(font=police(15, mono=(crit == "Matricule")))
+            self.lblExemple.config(text=exemple)
+            self.varTexte.set("")
+            self.eRech.focus_set()
+        self.lblAideRech.config(text=aide, style="Info.TLabel")
+        self._texteChange()
 
-    def _rechercherEtudiants(self):
+    def _texteChange(self):
+        """Texte d'exemple visible seulement quand le champ est vide ; recherche pendant la frappe (nom)."""
+        vide = not self.varTexte.get()
+        if vide:
+            self.lblExemple.place(x=0, rely=0.5, anchor="w")
+            self.btnEffacer.pack_forget()
+        else:
+            self.lblExemple.place_forget()
+            if not self.btnEffacer.winfo_ismapped():
+                self.btnEffacer.pack(side="right")
+        if self._attenteRech:
+            self.fenetre.after_cancel(self._attenteRech)
+            self._attenteRech = None
+        texte = self.varTexte.get().strip()
+        if self.varCritere.get() == "Nom":
+            if len(texte) >= 2:
+                self._attenteRech = self.fenetre.after(250, lambda: self._rechercherEtudiants(manuel=False))
+            elif not texte:
+                self.tabRechEtu.vider()
+                self.tabDetail.vider()
+                self.lblAideRech.config(text=self.AIDES_RECHERCHE["Nom"][1], style="Info.TLabel")
+
+    def _rechercherEtudiants(self, manuel: bool = True):
+        self._attenteRech = None
         self.tabRechEtu.vider()
         self.tabDetail.vider()
         crit = self.varCritere.get()
-        try:
-            if crit == "Matricule":
-                res = [self._etablissement.rechercherParMatricule(self.varTexte.get())]
-            elif crit == "Nom":
-                res = self._etablissement.rechercherParNom(self.varTexte.get())
-            else:
-                niv = self.selRech.niveau()
-                res = niv.rechercherEtudiants() if niv else []
-        except GestionNotesErreur as err:
-            self.afficherMessage(str(err), erreur=True)
+        texte = self.varTexte.get().strip()
+        if crit != "Niveau" and not texte:
+            if manuel:
+                self.lblAideRech.config(text="Tapez d'abord ce que vous cherchez dans le champ ci-dessus.",
+                                        style="Erreur.TLabel")
+                self.eRech.focus_set()
             return
+        if crit == "Matricule":
+            try:
+                res = [self._etablissement.rechercherParMatricule(texte)]
+            except IntrouvableErreur:
+                res = []
+        elif crit == "Nom":
+            res = self._etablissement.rechercherParNom(texte)
+        else:
+            niv = self.selRech.niveau()
+            res = niv.rechercherEtudiants() if niv else []
         for e in res:
             niv = e.groupe.niveau if e.groupe else None
             moy = e.calculerMoyenneGenerale() if e.getMatieres() else None
             self.tabRechEtu.ajouter((e.matricule, e.getNomComplet(), str(niv) if niv else "",
                                      f"{moy:.2f}" if moy is not None else "—"), iid=e.matricule,
                                     echec=moy is not None and moy < 10)
-        self.afficherMessage(f"{len(res)} étudiant(s) trouvé(s).")
-        if len(res) == 1:
-            self.tabRechEtu.arbre.selection_set(res[0].matricule)
+        if res:
+            pluriel = "s" if len(res) > 1 else ""
+            self.lblAideRech.config(text=f"{len(res)} étudiant{pluriel} trouvé{pluriel}. Cliquez sur une ligne pour "
+                                         "voir le détail des notes.", style="Info.TLabel")
+            self.etat.config(text=f"{len(res)} étudiant{pluriel} trouvé{pluriel}.", fg=VERT)
+            if len(res) == 1:
+                self.tabRechEtu.arbre.selection_set(res[0].matricule)
+        else:
+            if crit == "Matricule":
+                msg = (f"Aucun étudiant n'a le matricule « {texte} ». Vérifiez-le (exemple : INL1002) ou "
+                       "cherchez plutôt par nom.")
+            elif crit == "Nom":
+                msg = (f"Aucun étudiant ne correspond à « {texte} ». Vérifiez l'orthographe ou tapez seulement "
+                       "le début du nom.")
+            else:
+                msg = "Aucun étudiant dans ce niveau pour le moment."
+            self.lblAideRech.config(text=msg, style="Erreur.TLabel")
+            self.etat.config(text=msg, fg=ROUGE)
 
     def _detailEtudiant(self):
         mat = self.tabRechEtu.selection()
