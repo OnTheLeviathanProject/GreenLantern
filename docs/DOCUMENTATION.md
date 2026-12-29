@@ -36,6 +36,7 @@ Le paquet `donnees/` construit un jeu d'essai, et `tests/` vérifie la couche m�
 | Evaluation | `modele/evaluation.py` | `ajouterNote()` (une note par étudiant), `calculerMoyenne()` |
 | Note | `modele/note.py` | `estValide()`, `modifier()` (validation de la valeur) |
 | TypeEvaluation «enumeration» | `modele/type_evaluation.py` | CONTROLE, TP, EXAMEN |
+| (présentation) EcranDemarrage | `interface/ecran_demarrage.py` | écran de démarrage animé et emblème de l'application |
 | InterfaceGraphique «Tkinter» | `interface/interface_graphique.py` | `lancer()`, `afficherSaisieNotes()`, `afficherMoyennes()`, `afficherRecherche()`, `afficherMessage()` |
 
 ### 2.2 Comment les associations deviennent du code
@@ -96,9 +97,11 @@ Un type sans note, ou de coefficient 0, n'entre pas dans le calcul.
 
 ## 4. Guide d'utilisation
 
-### 4.1 Connexion
+### 4.1 Écran de démarrage et connexion
 
-Au lancement, une fenêtre demande l'identifiant et le mot de passe (démo : `admin` / `admin123`).
+Au lancement, un écran de démarrage animé (environ 2 secondes, un clic ou une touche le passe) présente l'emblème de l'application, dessiné entièrement en code (`interface/ecran_demarrage.py`) : un anneau qui se trace, trois barres de notes qui montent, puis une étincelle qui s'allume au sommet de la plus haute — la progression de l'étudiant qui « s'éclaire ». L'animation tourne à environ 60 images par seconde avec des courbes d'accélération (ease-out, effet ressort) et un fondu d'entrée et de sortie.
+
+La fenêtre de connexion reprend la même identité visuelle (fond crème, terre cuite, bleu nuit, vert sauge). En cas d'erreur, un message s'affiche et la fenêtre fait une petite secousse. Une case permet d'afficher le mot de passe. Compte de démonstration : `admin` / `admin123`.
 
 ### 4.2 Onglet « Tableau de bord »
 

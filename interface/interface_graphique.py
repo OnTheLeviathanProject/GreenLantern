@@ -11,6 +11,8 @@ import tkinter.font as tkfont
 from datetime import date, datetime
 from tkinter import filedialog, messagebox, ttk
 
+from interface.ecran_demarrage import (BORDURE, CREME, NUIT, SAUGE, SAUGE_CLAIR, TERRE, TEXTE_DOUX,
+                                      EcranDemarrage, dessinerEmbleme)
 from modele import (Administrateur, Departement, Etablissement, Etudiant, Evaluation, GestionNotesErreur,
                     Matiere, Niveau, TypeEvaluation)
 
@@ -201,26 +203,48 @@ class FenetreConnexion(tk.Toplevel):
         self.admin: Administrateur | None = None
         self.title("Connexion – " + TITRE)
         self.resizable(False, False)
-        self.configure(bg=FOND)
-        cadre = ttk.Frame(self, padding=24)
-        cadre.pack()
-        ttk.Label(cadre, text=TITRE, style="Titre.TLabel").grid(row=0, column=0, columnspan=2, pady=(0, 4))
-        ttk.Label(cadre, text="Espace administrateur", foreground=GRIS).grid(row=1, column=0, columnspan=2,
-                                                                           pady=(0, 16))
-        ttk.Label(cadre, text="Identifiant").grid(row=2, column=0, sticky="w", pady=4)
-        self.varId = tk.StringVar()
-        eId = ttk.Entry(cadre, textvariable=self.varId, width=28)
-        eId.grid(row=2, column=1, pady=4)
-        ttk.Label(cadre, text="Mot de passe").grid(row=3, column=0, sticky="w", pady=4)
-        self.varMdp = tk.StringVar()
-        ttk.Entry(cadre, textvariable=self.varMdp, show="•", width=28).grid(row=3, column=1, pady=4)
-        self.msg = ttk.Label(cadre, text="", foreground="#B91C1C")
-        self.msg.grid(row=4, column=0, columnspan=2, pady=(6, 0))
-        ttk.Button(cadre, text="Se connecter", style="Accent.TButton", command=self._valider).grid(
-            row=5, column=0, columnspan=2, pady=(10, 0), sticky="ew")
-        ttk.Label(cadre, text="Démo : admin / admin123", foreground=GRIS).grid(row=6, column=0, columnspan=2,
-                                                                              pady=(12, 0))
+        self.configure(bg=CREME)
+        e = ECHELLE
+        conteneur = tk.Frame(self, bg=CREME, padx=int(36 * e), pady=int(28 * e))
+        conteneur.pack()
+        # emblème (version fixe de celui de l'écran de démarrage)
+        taille = int(96 * e)
+        cv = tk.Canvas(conteneur, width=taille, height=taille, bg=CREME, highlightthickness=0)
+        cv.pack()
+        dessinerEmbleme(cv, taille / 2, taille / 2, taille * 0.40, 1.0, fond=CREME)
+        tk.Label(conteneur, text=TITRE, bg=CREME, fg=NUIT, font=police(18, True)).pack(pady=(8, 0))
+        tk.Label(conteneur, text="Espace administrateur", bg=CREME, fg=TEXTE_DOUX, font=police(11)).pack(
+            pady=(2, int(18 * e)))
+        # carte blanche
+        carte = tk.Frame(conteneur, bg=BLANC, highlightthickness=1, highlightbackground=BORDURE, highlightcolor=BORDURE,
+                         padx=int(24 * e), pady=int(20 * e))
+        carte.pack(fill="x")
+        self.varId, self.varMdp = tk.StringVar(), tk.StringVar()
+        eId = self._champ(carte, "IDENTIFIANT", self.varId)
+        self.eMdp = self._champ(carte, "MOT DE PASSE", self.varMdp, secret=True)
+        ligne = tk.Frame(carte, bg=BLANC)
+        ligne.pack(fill="x")
+        self.varVoir = tk.BooleanVar(value=False)
+        tk.Checkbutton(ligne, text="Afficher le mot de passe", variable=self.varVoir, command=self._basculer,
+                       bg=BLANC, fg=TEXTE_DOUX, activebackground=BLANC, selectcolor=BLANC, bd=0,
+                       highlightthickness=0, font=police(9)).pack(side="left")
+        self.msg = tk.Label(carte, text="", bg=BLANC, fg=ROUGE, font=police(10))
+        self.msg.pack(fill="x", pady=(8, 0))
+        bouton = tk.Button(carte, text="Se connecter   →", command=self._valider, bg=TERRE, fg=BLANC,
+                           activebackground="#9A4523", activeforeground=BLANC, relief="flat", bd=0,
+                           font=police(12, True), cursor="hand2", pady=int(10 * e))
+        bouton.pack(fill="x", pady=(8, 0))
+        # encart d'aide, dans l'esprit des encarts « informatifs » (fond vert sauge)
+        aide = tk.Frame(conteneur, bg=SAUGE_CLAIR, padx=int(14 * e), pady=int(10 * e))
+        aide.pack(fill="x", pady=(int(16 * e), 0))
+        tk.Label(aide, text="Compte de démonstration", bg=SAUGE_CLAIR, fg=SAUGE, font=police(10, True)).pack(
+            anchor="w")
+        tk.Label(aide, text="Identifiant : admin   ·   Mot de passe : admin123", bg=SAUGE_CLAIR, fg=TEXTE_DOUX,
+                 font=police(10)).pack(anchor="w")
+        tk.Label(conteneur, text="Institut IFOAD · Ouagadougou", bg=CREME, fg=TEXTE_DOUX, font=police(9)).pack(
+            pady=(int(14 * e), 0))
         self.bind("<Return>", lambda _e: self._valider())
+        self.bind("<Escape>", lambda _e: self._annuler())
         self.protocol("WM_DELETE_WINDOW", self._annuler)
         # Pas de transient() : la fenêtre principale est cachée pendant la connexion et,
         # sous Linux, une fenêtre « transient » d'une fenêtre cachée reste invisible.
@@ -235,6 +259,26 @@ class FenetreConnexion(tk.Toplevel):
         eId.focus_force()
         self.grab_set()
 
+    def _champ(self, parent, libelle: str, var: tk.StringVar, secret: bool = False) -> tk.Entry:
+        tk.Label(parent, text=libelle, bg=BLANC, fg=TEXTE_DOUX, font=police(9, True)).pack(anchor="w")
+        champ = tk.Entry(parent, textvariable=var, show="•" if secret else "", width=30, font=police(12),
+                         bg=BLANC, fg=NUIT, insertbackground=NUIT, relief="flat", highlightthickness=1,
+                         highlightbackground=BORDURE, highlightcolor=TERRE)
+        champ.pack(fill="x", ipady=int(7 * ECHELLE), pady=(4, 12))
+        return champ
+
+    def _basculer(self):
+        self.eMdp.config(show="" if self.varVoir.get() else "•")
+
+    def _secouer(self, pas: int = 0):
+        """Petite secousse horizontale de la fenêtre en cas d'erreur."""
+        if pas == 0:
+            self._x0, self._y0 = self.winfo_x(), self.winfo_y()
+        decalages = (10, -10, 8, -8, 5, -5, 2, 0)
+        if pas < len(decalages):
+            self.geometry(f"+{self._x0 + decalages[pas]}+{self._y0}")
+            self.after(30, lambda: self._secouer(pas + 1))
+
     def _valider(self):
         for a in self.administrateurs:
             if a.seConnecter(self.varId.get().strip(), self.varMdp.get()):
@@ -243,6 +287,7 @@ class FenetreConnexion(tk.Toplevel):
                 return
         self.msg.config(text="Identifiant ou mot de passe incorrect.")
         self.varMdp.set("")
+        self._secouer()
 
     def _annuler(self):
         self.admin = None
@@ -309,8 +354,11 @@ class InterfaceGraphique:
 
     # ------------------------------------------------------------------ méthodes du diagramme
     def lancer(self) -> None:
-        """Demande la connexion puis ouvre la fenêtre principale."""
+        """Écran de démarrage, puis connexion, puis fenêtre principale."""
         self.fenetre.withdraw()
+        accueil = EcranDemarrage(self.fenetre, TITRE, f"{self._etablissement.nom} · Espace administrateur",
+                                 FAMILLE)
+        self.fenetre.wait_window(accueil)
         connexion = FenetreConnexion(self.fenetre, self._administrateurs)
         self.fenetre.wait_window(connexion)
         if connexion.admin is None:
@@ -360,7 +408,7 @@ class InterfaceGraphique:
         self.lblUtilisateur.pack(side="right")
         self._majUtilisateur()
 
-        barre = tk.Frame(self.fenetre, bg=BLANC, highlightthickness=1, highlightbackground=BORD)
+        barre = tk.Frame(self.fenetre, bg=BLANC, highlightthickness=1, highlightbackground=BORD, highlightcolor=BORD)
         barre.pack(fill="x", side="bottom")
         self.etat = tk.Label(barre, text="Prêt.", bg=BLANC, fg=GRIS, font=police(10), anchor="w", padx=16, pady=6)
         self.etat.pack(side="left", fill="x", expand=True)
@@ -414,7 +462,7 @@ class InterfaceGraphique:
         self.cartes.pack(fill="x")
         bas = ttk.Frame(f)
         bas.pack(fill="both", expand=True, pady=(14, 0))
-        gauche = tk.Frame(bas, bg=BLANC, highlightthickness=1, highlightbackground=BORD)
+        gauche = tk.Frame(bas, bg=BLANC, highlightthickness=1, highlightbackground=BORD, highlightcolor=BORD)
         gauche.pack(side="left", fill="both", expand=True)
         tk.Label(gauche, text="Moyenne de chaque matière", bg=BLANC, fg=BLEU_FONCE, font=police(11, True),
                  anchor="w", padx=14, pady=10).pack(fill="x")
@@ -434,7 +482,7 @@ class InterfaceGraphique:
         self._majTableauDeBord()
 
     def _carte(self, titre: str, valeur: str, detail: str, couleur: str):
-        c = tk.Frame(self.cartes, bg=BLANC, highlightthickness=1, highlightbackground=BORD)
+        c = tk.Frame(self.cartes, bg=BLANC, highlightthickness=1, highlightbackground=BORD, highlightcolor=BORD)
         c.pack(side="left", fill="both", expand=True, padx=(0, 12))
         tk.Frame(c, bg=couleur, width=6).pack(side="left", fill="y")
         corps = tk.Frame(c, bg=BLANC, padx=14, pady=10)
